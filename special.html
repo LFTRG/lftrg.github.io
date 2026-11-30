@@ -1,1 +1,256 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LFTRG // Cyber Blue Portfolio</title>
+    <style>
+        :root {
+            --bg-dark: #020813;
+            --grid-line: rgba(0, 174, 255, 0.08);
+            --glass-bg: rgba(10, 25, 47, 0.65);
+            --neon-cyan: #00f3ff;
+            --electric-blue: #0066ff;
+            --text-main: #e6f1ff;
+            --text-muted: #8892b0;
+        }
 
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            background-image: 
+                linear-gradient(var(--grid-line) 1px, transparent 1px),
+                linear-gradient(90deg, var(--grid-line) 1px, transparent 1px),
+                radial-gradient(circle at 50% 0%, rgba(0, 102, 255, 0.25), transparent 70%);
+            background-size: 40px 40px, 40px 40px, 100% 100%;
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 780px;
+            width: 100%;
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow: 0 0 30px rgba(0, 243, 255, 0.1), inset 0 0 20px rgba(0, 102, 255, 0.1);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Glowing top accent bar */
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--neon-cyan), var(--electric-blue), transparent);
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--neon-cyan);
+            background: rgba(0, 243, 255, 0.1);
+            border: 1px solid rgba(0, 243, 255, 0.3);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        /* Secret clickable dot */
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--neon-cyan);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--neon-cyan);
+            animation: pulse 2s infinite;
+            cursor: default;
+            text-decoration: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2.5rem;
+            letter-spacing: -0.5px;
+            background: linear-gradient(90deg, #ffffff, var(--neon-cyan));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px rgba(0, 243, 255, 0.2);
+        }
+
+        .bio {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-family: monospace;
+            color: var(--neon-cyan);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, rgba(0, 243, 255, 0.4), transparent);
+        }
+
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
+        .card {
+            display: block;
+            text-decoration: none;
+            background: rgba(2, 12, 27, 0.7);
+            border: 1px solid rgba(0, 174, 255, 0.2);
+            border-radius: 10px;
+            padding: 1.5rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--neon-cyan);
+            box-shadow: 0 10px 25px -10px rgba(0, 243, 255, 0.4);
+        }
+
+        .card h3 {
+            margin: 0 0 0.6rem 0;
+            color: #ffffff;
+            font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card h3 span {
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: var(--neon-cyan);
+            border: 1px solid rgba(0, 243, 255, 0.4);
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-cyber {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: rgba(0, 243, 255, 0.1);
+            color: var(--neon-cyan);
+            border: 1px solid var(--neon-cyan);
+            border-radius: 6px;
+            text-decoration: none;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            box-shadow: 0 0 15px rgba(0, 243, 255, 0.2);
+            transition: all 0.25s ease;
+        }
+
+        .btn-cyber:hover {
+            background: var(--neon-cyan);
+            color: #020813;
+            box-shadow: 0 0 25px rgba(0, 243, 255, 0.7);
+        }
+    </style>
+</head>
+<body>
+
+    <div class="container">
+        <div class="status-badge">
+            <a href="secret.html" class="status-dot" aria-label="Secret Access"></a>
+            System Online // GitHub Pages
+        </div>
+
+        <h1>LFTRG</h1>
+        <p class="bio">
+            Developer, builder, and tech enthusiast. Welcome to my digital hub—exploring code, creating web tools, and sharing open-source repositories.
+        </p>
+
+        <div class="section-title">Featured Modules</div>
+
+        <div class="projects">
+            <div class="card">
+                <h3>Project_Alpha <span>HTML/CSS</span></h3>
+                <p>A sleek, responsive web application built with modern front-end technologies and clean architecture.</p>
+            </div>
+            <div class="card">
+                <h3>Cyber_Script <span>JS</span></h3>
+                <p>An interactive utility script designed to automate workflows and enhance browser performance.</p>
+            </div>
+        </div>
+
+        <div class="section-title">Game Corner</div>
+
+        <div class="projects">
+            <a href="https://rhythmplus.io/" target="_blank" rel="noopener noreferrer" class="card">
+                <h3>Rhythm Plus+ <span>PLAY &rarr;</span></h3>
+                <p>Online web-based rhythm game—test your timing, play community beatmaps, and hit the beat.</p>
+            </a>
+        </div>
+
+        <div class="actions">
+            <a href="https://github.com/LFTRG" target="_blank" class="btn-cyber">GitHub Profile &rarr;</a>
+            <a href="https://www.youtube.com/channel/UCo_nN1jqx3mgOX8eFkRlAcg/" target="_blank" class="btn-cyber">YouTube Channel &rarr;</a>
+            <a href="https://discord.gg/gNHd7ejBGj" target="_blank" class="btn-cyber">Discord Server &rarr;</a>
+        </div>
+    </div>
+
+</body>
+</html>
