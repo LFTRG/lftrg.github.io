@@ -77,13 +77,17 @@
             letter-spacing: 1px;
         }
 
+        /* Secret clickable dot linking to special.html */
         .status-dot {
+            display: inline-block;
             width: 8px;
             height: 8px;
             background-color: var(--neon-cyan);
             border-radius: 50%;
             box-shadow: 0 0 8px var(--neon-cyan);
             animation: pulse 2s infinite;
+            cursor: default;
+            text-decoration: none;
         }
 
         @keyframes pulse {
@@ -135,6 +139,8 @@
         }
 
         .card {
+            display: block;
+            text-decoration: none;
             background: rgba(2, 12, 27, 0.7);
             border: 1px solid rgba(0, 174, 255, 0.2);
             border-radius: 10px;
@@ -208,7 +214,7 @@
 
     <div class="container">
         <div class="status-badge">
-            <span class="status-dot"></span>
+            <a href="special.html" class="status-dot" aria-label="Special Page"></a>
             System Online // GitHub Pages
         </div>
 
@@ -228,6 +234,15 @@
                 <h3>Cyber_Script <span>JS</span></h3>
                 <p>An interactive utility script designed to automate workflows and enhance browser performance.</p>
             </div>
+        </div>
+
+        <div class="section-title">Game Corner</div>
+
+        <div class="projects">
+            <a href="https://rhythmplus.io/" target="_blank" rel="noopener noreferrer" class="card">
+                <h3>Rhythm Plus+ <span>PLAY &rarr;</span></h3>
+                <p>Online web-based rhythm game—test your timing, play community beatmaps, and hit the beat.</p>
+            </a>
         </div>
 
         <div class="actions">
