@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>I'm so pro</title>
+    <title>R34 Archiver // Cyber Blue Portfolio</title>
     <style>
         /* Registered color properties so the blue -> red switch can animate smoothly */
         @property --bg-dark    { syntax: '<color>'; inherits: true; initial-value: #020813; }
@@ -250,9 +250,163 @@
             position: relative;
         }
 
+        /* Social buttons: glass cards with brand icon, brand-colored glow and a shine sweep */
+        .socials {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .social {
+            --brand: var(--accent);
+            --icon-hover: #ffffff;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            text-decoration: none;
+            color: var(--text-main);
+            background: linear-gradient(135deg, color-mix(in srgb, var(--card) 85%, transparent), color-mix(in srgb, var(--glass) 70%, transparent));
+            border: 1px solid color-mix(in srgb, var(--grid) 22%, transparent);
+            border-radius: 14px;
+            overflow: hidden;
+            isolation: isolate;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            animation: socialIn 0.7s ease backwards;
+        }
+
+        .social:nth-child(2) { animation-delay: 0.08s; }
+        .social:nth-child(3) { animation-delay: 0.16s; }
+        .social:nth-child(4) { animation-delay: 0.24s; }
+
+        @keyframes socialIn {
+            from { opacity: 0; transform: translateY(10px); }
+        }
+
+        /* brand-colored glow that fades in on hover */
+        .social::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--brand) 24%, transparent), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        /* light sweep across the card on hover */
+        .social::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -60%;
+            width: 40%;
+            z-index: -1;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.7s ease;
+        }
+
+        .social:hover,
+        .social:focus-visible {
+            transform: translateY(-4px);
+            border-color: color-mix(in srgb, var(--brand) 65%, transparent);
+            box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--brand) 70%, transparent);
+            outline: none;
+        }
+
+        .social:hover::before,
+        .social:focus-visible::before {
+            opacity: 1;
+        }
+
+        .social:hover::after,
+        .social:focus-visible::after {
+            left: 120%;
+        }
+
+        .social-icon {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            color: var(--brand);
+            background: color-mix(in srgb, var(--brand) 14%, transparent);
+            border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+            transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+
+        .social-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .social:hover .social-icon,
+        .social:focus-visible .social-icon {
+            background: var(--brand);
+            color: var(--icon-hover);
+            transform: rotate(-6deg) scale(1.06);
+        }
+
+        .social-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .social-text strong {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            color: #ffffff;
+        }
+
+        .social-text small {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .social-arrow {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+            opacity: 0.7;
+            transition: transform 0.3s ease, color 0.3s ease, opacity 0.3s ease;
+        }
+
+        .social:hover .social-arrow,
+        .social:focus-visible .social-arrow {
+            transform: translate(3px, -3px);
+            color: var(--brand);
+            opacity: 1;
+        }
+
+        @media (max-width: 700px) {
+            .socials {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .social { animation: none; }
+            .social, .social::after, .social-icon, .social-arrow { transition: none; }
+        }
+
         /* "More Games" button under the Game Corner cards */
         .more-row {
             margin: -0.8rem 0 2rem 0;
+            text-align: center;
         }
 
         .card:hover {
@@ -298,13 +452,12 @@
             background: color-mix(in srgb, var(--accent) 10%, transparent);
             color: var(--accent);
             border: 1px solid var(--accent);
-            border-radius: 6px;
+            border-radius: 999px;
             text-decoration: none;
-            font-family: monospace;
-            font-weight: bold;
+            font-family: Arial, Helvetica, sans-serif;
+            font-weight: 700;
             font-size: 0.95rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
+            letter-spacing: 0.5px;
             box-shadow: 0 0 15px color-mix(in srgb, var(--accent) 20%, transparent);
             transition: all 0.25s ease;
         }
@@ -435,9 +588,224 @@
         @media (prefers-reduced-motion: reduce) {
             .wave-char, .fire-glow, .dark-card, .normal-content.hide, .dark-content.show { animation: none; }
         }
+
+        /* ===== Polished look (shared by every page): clear Arial font, glass cards, brand glow + shine ===== */
+        body, h1, .bio, .card, .status-badge, .section-title, .search, .btn-cyber,
+        .gate-form input, #gate-msg, .dont-click-label {
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .status-badge {
+            font-size: 0.78rem;
+            font-weight: 700;
+            letter-spacing: 1.4px;
+        }
+
+        h1 {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            font-weight: 700;
+        }
+
+        .section-title {
+            font-size: 0.8rem;
+            font-weight: 700;
+            letter-spacing: 2.5px;
+        }
+
+        .card {
+            --brand: var(--accent);
+            --icon-hover: #ffffff;
+            position: relative;
+            display: flex;
+            align-items: flex-start;
+            gap: 0.95rem;
+            padding: 1.1rem 1.15rem;
+            border-radius: 14px;
+            overflow: hidden;
+            isolation: isolate;
+            background: linear-gradient(135deg, color-mix(in srgb, var(--card) 85%, transparent), color-mix(in srgb, var(--glass) 70%, transparent));
+            border: 1px solid color-mix(in srgb, var(--grid) 22%, transparent);
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        /* brand-colored glow that fades in on hover */
+        .card::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--brand) 22%, transparent), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        /* light sweep across the card on hover */
+        .card::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -60%;
+            width: 40%;
+            z-index: -1;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.12), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.7s ease;
+        }
+
+        a.card:hover,
+        a.card:focus-visible {
+            transform: translateY(-4px);
+            border-color: color-mix(in srgb, var(--brand) 65%, transparent);
+            box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--brand) 70%, transparent);
+            outline: none;
+        }
+
+        a.card:hover::before,
+        a.card:focus-visible::before {
+            opacity: 1;
+        }
+
+        a.card:hover::after,
+        a.card:focus-visible::after {
+            left: 120%;
+        }
+
+        /* cards that are not links should not look clickable */
+        div.card:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: color-mix(in srgb, var(--grid) 22%, transparent);
+        }
+
+        .card-icon {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            color: var(--brand);
+            background: color-mix(in srgb, var(--brand) 14%, transparent);
+            border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+            transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+
+        .card-icon svg {
+            width: 22px;
+            height: 22px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        a.card:hover .card-icon,
+        a.card:focus-visible .card-icon {
+            background: var(--brand);
+            color: var(--icon-hover);
+            transform: rotate(-6deg) scale(1.06);
+        }
+
+        .card-body {
+            flex: 1;
+            min-width: 0;
+        }
+
+        .card h3 {
+            margin: 0 0 0.4rem 0;
+            font-size: 1.05rem;
+            font-weight: 700;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 0.6rem;
+        }
+
+        .card h3 span {
+            font-family: Arial, Helvetica, sans-serif;
+            font-size: 0.66rem;
+            font-weight: 700;
+            letter-spacing: 0.9px;
+            padding: 3px 9px;
+            border-radius: 999px;
+            color: var(--brand);
+            border: 1px solid color-mix(in srgb, var(--brand) 45%, transparent);
+            background: color-mix(in srgb, var(--brand) 10%, transparent);
+            white-space: nowrap;
+            flex-shrink: 0;
+            transition: background 0.3s ease, color 0.3s ease;
+        }
+
+        a.card:hover h3 span,
+        a.card:focus-visible h3 span {
+            background: var(--brand);
+            color: var(--icon-hover);
+        }
+
+        .card p {
+            margin: 0;
+            font-size: 0.9rem;
+            line-height: 1.55;
+            color: var(--text-muted);
+        }
+
+        /* gentle fade-in when the page loads */
+        .projects .card {
+            animation: cardIn 0.7s ease backwards;
+        }
+
+        .projects .card:nth-child(2) { animation-delay: 0.06s; }
+        .projects .card:nth-child(3) { animation-delay: 0.12s; }
+        .projects .card:nth-child(4) { animation-delay: 0.18s; }
+        .projects .card:nth-child(5) { animation-delay: 0.24s; }
+
+        @keyframes cardIn {
+            from { opacity: 0; transform: translateY(10px); }
+        }
+
+        /* buttons: same pill style everywhere */
+        .btn-cyber {
+            font-weight: 700;
+            letter-spacing: 0.5px;
+            text-transform: none;
+            border-radius: 999px;
+        }
+
+        .search,
+        .gate-form input {
+            font-size: 1rem;
+            border-radius: 12px;
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .projects .card { animation: none; }
+            .card, .card::after, .card-icon { transition: none; }
+        }
     </style>
 </head>
 <body>
+
+    <!-- Icon sprite: drawn once, reused by the cards (<use href="#i-name">) -->
+    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="i-music" viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></symbol>
+            <symbol id="i-gamepad" viewBox="0 0 24 24"><rect x="2" y="7" width="20" height="12" rx="6"/><path d="M7 11v4M5 13h4"/><circle cx="16" cy="12" r="1" fill="currentColor"/><circle cx="19" cy="14.5" r="1" fill="currentColor"/></symbol>
+            <symbol id="i-sparkles" viewBox="0 0 24 24"><path d="M12 3l2 6 6 2-6 2-2 6-2-6-6-2 6-2z"/></symbol>
+            <symbol id="i-rock" viewBox="0 0 24 24"><path d="M4 15l3-8 6-3 6 5 1 7-6 4-9-2z"/></symbol>
+            <symbol id="i-user" viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 4-6 8-6s8 2 8 6"/></symbol>
+            <symbol id="i-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></symbol>
+            <symbol id="i-eye" viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></symbol>
+            <symbol id="i-puzzle" viewBox="0 0 24 24"><path d="M4 4h7v3a2 2 0 1 0 4 0V4h5v7h-3a2 2 0 1 0 0 4h3v5H4z"/></symbol>
+            <symbol id="i-users" viewBox="0 0 24 24"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.5 3-5.5 6.5-5.5s6.5 2 6.5 5.5"/><circle cx="17.5" cy="9" r="2.5"/><path d="M17 14.5c3 0 4.5 1.8 4.5 4.5"/></symbol>
+            <symbol id="i-compass" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></symbol>
+            <symbol id="i-grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></symbol>
+            <symbol id="i-star" viewBox="0 0 24 24"><path d="M12 3l2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1L3.2 9.5l6.1-.9z"/></symbol>
+            <symbol id="i-lock" viewBox="0 0 24 24"><rect x="4" y="11" width="16" height="10" rx="2.5"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/></symbol>
+        </defs>
+    </svg>
 
     <div id="fire-layer" aria-hidden="true">
         <div class="fire-glow"></div>
@@ -464,34 +832,52 @@
         <div class="section-title">My Information</div>
 
         <div class="projects">
-            <div class="card">
-                <h3>Coming soon...</h3>
-                <p>Yeah you can literally see</p>
+            <div class="card" style="--brand:#7aa7ff">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></span>
+                <div class="card-body">
+                    <h3>Coming soon...</h3>
+                    <p>Yeah you can literally see</p>
+                </div>
             </div>
-            <a href="https://www.roblox.com/ko/users/2416767788/profile" target="_blank" rel="noopener noreferrer" class="card">
-                <h3>My Roblox Profile <span>VIEW &rarr;</span></h3>
-                <p>Come say hi on Roblox! Check out my avatar, the games I play, and what I'm up to in the blocky metaverse.</p>
+            <a href="https://www.roblox.com/ko/users/2416767788/profile" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#ff6b6b">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg></span>
+                <div class="card-body">
+                    <h3>My Roblox Profile <span>VIEW &rarr;</span></h3>
+                    <p>Come say hi on Roblox! Check out my avatar, the games I play, and what I'm up to in the blocky metaverse.</p>
+                </div>
             </a>
         </div>
 
         <div class="section-title">Game Corner</div>
 
         <div class="projects">
-            <a href="https://rhythmplus.io/" target="_blank" rel="noopener noreferrer" class="card">
-                <h3>Rhythm Plus+ <span>PLAY &rarr;</span></h3>
-                <p>Online web-based rhythm game—test your timing, play community beatmaps, and hit the beat.</p>
+            <a href="https://rhythmplus.io/" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#ff6bd6">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-music"/></svg></span>
+                <div class="card-body">
+                    <h3>Rhythm Plus+ <span>PLAY &rarr;</span></h3>
+                    <p>Online web-based rhythm game—test your timing, play community beatmaps, and hit the beat.</p>
+                </div>
             </a>
-            <a href="https://willard.fun" target="_blank" rel="noopener noreferrer" class="card">
-                <h3>Willard <span>PLAY &rarr;</span></h3>
-                <p>Explore online browser-based gaming and entertainment right from your dashboard.</p>
+            <a href="https://willard.fun" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#7cf29a">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gamepad"/></svg></span>
+                <div class="card-body">
+                    <h3>Willard <span>PLAY &rarr;</span></h3>
+                    <p>Explore online browser-based gaming and entertainment right from your dashboard.</p>
+                </div>
             </a>
-            <a href="https://neal.fun" target="_blank" rel="noopener noreferrer" class="card">
-                <h3>Neal.fun <span>PLAY &rarr;</span></h3>
-                <p>Creative interactive web experiences, mini-games, and quirky exploratory applications.</p>
+            <a href="https://neal.fun" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#ffd24d; --icon-hover:#1a1300">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
+                <div class="card-body">
+                    <h3>Neal.fun <span>PLAY &rarr;</span></h3>
+                    <p>Creative interactive web experiences, mini-games, and quirky exploratory applications.</p>
+                </div>
             </a>
-            <a href="https://www.whatbeatsrock.com/" target="_blank" rel="noopener noreferrer" class="card">
-                <h3>What Beats Rock <span>PLAY &rarr;</span></h3>
-                <p>A free word game where an AI judge decides if your answer beats the last one. It starts with rock, so how far can you go?</p>
+            <a href="https://www.whatbeatsrock.com/" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#b392ff">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rock"/></svg></span>
+                <div class="card-body">
+                    <h3>What Beats Rock <span>PLAY &rarr;</span></h3>
+                    <p>A free word game where an AI judge decides if your answer beats the last one. It starts with rock, so how far can you go?</p>
+                </div>
             </a>
         </div>
 
@@ -499,18 +885,46 @@
             <a href="games.html" class="btn-cyber">More Games &darr;</a>
         </div>
 
-        <div class="actions">
-            <a href="https://github.com/LFTRG" target="_blank" class="btn-cyber">GitHub Profile &rarr;</a>
-            <a href="https://www.youtube.com/channel/UCo_nN1jqx3mgOX8eFkRlAcg/" target="_blank" class="btn-cyber">YouTube Channel &rarr;</a>
-            <a href="https://discord.gg/gNHd7ejBGj" target="_blank" class="btn-cyber">Discord Server &rarr;</a>
+        <div class="socials">
+            <a href="https://github.com/LFTRG" target="_blank" rel="noopener noreferrer" class="social" style="--brand:#e6edf3; --icon-hover:#0d1117;">
+                <span class="social-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                </span>
+                <span class="social-text"><strong>GitHub</strong><small>@LFTRG</small></span>
+                <svg class="social-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="https://www.youtube.com/channel/UCo_nN1jqx3mgOX8eFkRlAcg/" target="_blank" rel="noopener noreferrer" class="social" style="--brand:#ff3b3b;">
+                <span class="social-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </span>
+                <span class="social-text"><strong>YouTube</strong><small>Watch my videos</small></span>
+                <svg class="social-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="https://discord.gg/gNHd7ejBGj" target="_blank" rel="noopener noreferrer" class="social" style="--brand:#7983f5;">
+                <span class="social-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                </span>
+                <span class="social-text"><strong>Discord</strong><small>Join the server</small></span>
+                <svg class="social-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="https://www.tiktok.com/@lftrg_" target="_blank" rel="noopener noreferrer" class="social" style="--brand:#b455ff;">
+                <span class="social-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+                </span>
+                <span class="social-text"><strong>TikTok</strong><small>@lftrg_</small></span>
+                <svg class="social-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
         </div>
         </div>
 
         <!-- Only shown in red mode, after the normal content has faded away -->
         <div class="dark-content" id="dark-content">
             <a href="true.html" class="card dark-card">
-                <h3>My true dark side.. <span>ENTER &rarr;</span></h3>
-                <p>The mask is off. Behind the clean UI and the friendly links lives something that never sleeps: a mind that codes at 3 AM, argues with machines, and grins when everything finally breaks. It doesn't ask for permission. It only asks for a password. Step closer... if you dare.</p>
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg></span>
+                <div class="card-body">
+                    <h3>My true dark side.. <span>ENTER &rarr;</span></h3>
+                    <p>The mask is off. Behind the clean UI and the friendly links lives something that never sleeps: a mind that codes at 3 AM, argues with machines, and grins when everything finally breaks. It doesn't ask for permission. It only asks for a password. Step closer... if you dare.</p>
+                </div>
             </a>
         </div>
     </div>
