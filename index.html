@@ -70,7 +70,7 @@
         }
 
         /* While the theme is fading, pause element-level transitions so everything fades in sync */
-        body.switching *:not(#status-text):not(#dont-click):not(#main-title),
+        body.switching *:not(#status-text):not(#dont-click):not(#main-title):not(#main-bio),
         body.switching *::before,
         body.switching *::after {
             transition: none !important;
@@ -210,6 +210,7 @@
             font-size: 1.05rem;
             line-height: 1.6;
             margin-bottom: 2rem;
+            transition: opacity 0.35s ease;
         }
 
         .section-title {
@@ -247,6 +248,11 @@
             padding: 1.5rem;
             transition: all 0.3s ease;
             position: relative;
+        }
+
+        /* "More Games" button under the Game Corner cards */
+        .more-row {
+            margin: -0.8rem 0 2rem 0;
         }
 
         .card:hover {
@@ -381,8 +387,53 @@
             100% { opacity: 0.95; }
         }
 
+        /* Red mode: the normal content fades away and only the dark-side link remains */
+        .normal-content.hide {
+            animation: normalOut 0.5s ease forwards;
+        }
+
+        @keyframes normalOut {
+            to { opacity: 0; transform: translateY(-6px); }
+        }
+
+        .dark-content {
+            display: none;
+        }
+
+        .dark-content.show {
+            display: block;
+            animation: darkIn 1.2s ease both;
+        }
+
+        @keyframes darkIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .dark-card {
+            padding: 2rem;
+            border-color: var(--accent);
+            animation: darkPulse 3s ease-in-out infinite alternate;
+        }
+
+        .dark-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .dark-card p {
+            color: var(--text-main);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        @keyframes darkPulse {
+            from { box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 0 18px color-mix(in srgb, var(--accent) 8%, transparent); }
+            to   { box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 38%, transparent), inset 0 0 28px color-mix(in srgb, var(--accent) 14%, transparent); }
+        }
+
         @media (prefers-reduced-motion: reduce) {
-            .wave-char, .fire-glow { animation: none; }
+            .wave-char, .fire-glow, .dark-card, .normal-content.hide, .dark-content.show { animation: none; }
         }
     </style>
 </head>
@@ -404,9 +455,11 @@
         </div>
 
         <h1 id="main-title">R34 Archiver</h1>
-        <p class="bio">
+        <p class="bio" id="main-bio">
             The developer who used AI to build it all, turning ideas into working tools one prompt at a time. Welcome to my digital hub.
         </p>
+
+        <div class="normal-content" id="normal-content">
 
         <div class="section-title">My Information</div>
 
@@ -436,12 +489,29 @@
                 <h3>Neal.fun <span>PLAY &rarr;</span></h3>
                 <p>Creative interactive web experiences, mini-games, and quirky exploratory applications.</p>
             </a>
+            <a href="https://www.whatbeatsrock.com/" target="_blank" rel="noopener noreferrer" class="card">
+                <h3>What Beats Rock <span>PLAY &rarr;</span></h3>
+                <p>A free word game where an AI judge decides if your answer beats the last one. It starts with rock, so how far can you go?</p>
+            </a>
+        </div>
+
+        <div class="more-row">
+            <a href="games.html" class="btn-cyber">More Games &darr;</a>
         </div>
 
         <div class="actions">
             <a href="https://github.com/LFTRG" target="_blank" class="btn-cyber">GitHub Profile &rarr;</a>
             <a href="https://www.youtube.com/channel/UCo_nN1jqx3mgOX8eFkRlAcg/" target="_blank" class="btn-cyber">YouTube Channel &rarr;</a>
             <a href="https://discord.gg/gNHd7ejBGj" target="_blank" class="btn-cyber">Discord Server &rarr;</a>
+        </div>
+        </div>
+
+        <!-- Only shown in red mode, after the normal content has faded away -->
+        <div class="dark-content" id="dark-content">
+            <a href="true.html" class="card dark-card">
+                <h3>My true dark side.. <span>ENTER &rarr;</span></h3>
+                <p>The mask is off. Behind the clean UI and the friendly links lives something that never sleeps: a mind that codes at 3 AM, argues with machines, and grins when everything finally breaks. It doesn't ask for permission. It only asks for a password. Step closer... if you dare.</p>
+            </a>
         </div>
     </div>
 
@@ -630,15 +700,28 @@
                 body.classList.add('switching', 'corrupted');
                 startFire();
 
+                // Fade the normal content away, then reveal only the dark-side link
+                var normal = document.getElementById('normal-content');
+                var dark = document.getElementById('dark-content');
+                normal.classList.add('hide');
+                setTimeout(function () {
+                    normal.style.display = 'none';
+                    dark.classList.add('show');
+                }, 550);
+
                 // Fade the status text and the title out, swap them, fade them back in
                 var title = document.getElementById('main-title');
+                var bio = document.getElementById('main-bio');
                 status.style.opacity = '0';
                 title.style.opacity = '0';
+                bio.style.opacity = '0';
                 setTimeout(function () {
                     status.textContent = 'System Corrupted';
                     waveText(title, "LFTRG's TRUE FORM!!");
+                    bio.textContent = 'He is more sus than you thought, and now he will show his real face 😈';
                     status.style.opacity = '1';
                     title.style.opacity = '1';
+                    bio.style.opacity = '1';
                 }, 350);
 
                 // Re-enable normal hover transitions once the color fade is done
