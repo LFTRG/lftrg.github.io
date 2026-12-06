@@ -1,0 +1,518 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
+    <title>Restricted // R34 Archiver</title>
+    <style>
+        :root {
+            --bg-dark: #021308;
+            --grid: #28ff6a;
+            --glass: #0a2f14;
+            --card: #021b0a;
+            --accent: #1fff60;
+            --blue: #00cc44;
+            --text-main: #e6ffee;
+            --text-muted: #88b094;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-dark);
+            background-image:
+                linear-gradient(color-mix(in srgb, var(--grid) 8%, transparent) 1px, transparent 1px),
+                linear-gradient(90deg, color-mix(in srgb, var(--grid) 8%, transparent) 1px, transparent 1px),
+                radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--blue) 25%, transparent), transparent 70%);
+            background-size: 40px 40px, 40px 40px, 100% 100%;
+            color: var(--text-main);
+            margin: 0;
+            padding: 2rem 1rem;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .container {
+            max-width: 780px;
+            width: 100%;
+            background: color-mix(in srgb, var(--glass) 65%, transparent);
+            backdrop-filter: blur(12px);
+            -webkit-backdrop-filter: blur(12px);
+            border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+            border-radius: 16px;
+            padding: 2.5rem;
+            box-shadow:
+                0 0 30px color-mix(in srgb, var(--accent) 10%, transparent),
+                inset 0 0 20px color-mix(in srgb, var(--blue) 10%, transparent);
+            position: relative;
+            overflow: hidden;
+            z-index: 1;
+            animation: pageIn 1.2s ease both;
+        }
+
+        @keyframes pageIn {
+            from { opacity: 0; transform: translateY(12px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .container::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 3px;
+            background: linear-gradient(90deg, transparent, var(--accent), var(--blue), transparent);
+        }
+
+        /* Password gate is a smaller card than the full page */
+        .container.gate {
+            max-width: 460px;
+        }
+
+        .status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: var(--accent);
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent) 30%, transparent);
+            padding: 4px 12px;
+            border-radius: 20px;
+            margin-bottom: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .status-dot {
+            display: inline-block;
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent);
+            border-radius: 50%;
+            box-shadow: 0 0 8px var(--accent);
+            animation: pulse 0.6s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.4; transform: scale(0.8); }
+        }
+
+        h1 {
+            margin: 0 0 0.5rem 0;
+            font-size: 2.5rem;
+            letter-spacing: -0.5px;
+        }
+
+        .gate h1 {
+            font-size: 1.8rem;
+            color: #ffffff;
+            text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
+        }
+
+        .wave-word {
+            display: inline-block;
+            white-space: nowrap;
+        }
+
+        .wave-char {
+            display: inline-block;
+            color: color-mix(in srgb, #ffffff calc((1 - var(--t)) * 100%), var(--accent));
+            text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
+            animation: wave 1.3s ease-in-out infinite;
+            animation-delay: calc(var(--i) * 0.07s);
+        }
+
+        @keyframes wave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px); }
+        }
+
+        .bio {
+            color: var(--text-muted);
+            font-size: 1.05rem;
+            line-height: 1.6;
+            margin-bottom: 2rem;
+        }
+
+        .section-title {
+            font-family: monospace;
+            color: var(--accent);
+            font-size: 0.9rem;
+            letter-spacing: 2px;
+            text-transform: uppercase;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::after {
+            content: '';
+            flex: 1;
+            height: 1px;
+            background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
+        }
+
+        .card {
+            display: block;
+            background: color-mix(in srgb, var(--card) 70%, transparent);
+            border: 1px solid color-mix(in srgb, var(--grid) 20%, transparent);
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .card h3 {
+            margin: 0 0 0.6rem 0;
+            color: #ffffff;
+            font-size: 1.2rem;
+        }
+
+        .card p {
+            margin: 0;
+            color: var(--text-muted);
+            font-size: 0.92rem;
+            line-height: 1.5;
+        }
+
+        .actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .btn-cyber {
+            display: inline-block;
+            padding: 0.75rem 1.5rem;
+            background: color-mix(in srgb, var(--accent) 10%, transparent);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            border-radius: 6px;
+            text-decoration: none;
+            font-family: monospace;
+            font-weight: bold;
+            font-size: 0.95rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            box-shadow: 0 0 15px color-mix(in srgb, var(--accent) 20%, transparent);
+            transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .btn-cyber:hover,
+        .btn-cyber:focus-visible {
+            background: var(--accent);
+            color: var(--bg-dark);
+            box-shadow: 0 0 25px color-mix(in srgb, var(--accent) 70%, transparent);
+        }
+
+        .btn-cyber:disabled {
+            opacity: 0.6;
+            cursor: wait;
+        }
+
+        /* Password form */
+        .gate-form {
+            display: flex;
+            flex-direction: column;
+            gap: 0.9rem;
+            margin-bottom: 1.5rem;
+        }
+
+        .gate-form input {
+            width: 100%;
+            padding: 0.8rem 1rem;
+            font-family: monospace;
+            font-size: 1rem;
+            letter-spacing: 2px;
+            color: var(--text-main);
+            background: color-mix(in srgb, var(--card) 80%, transparent);
+            border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
+            border-radius: 6px;
+            outline: none;
+            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        }
+
+        .gate-form input:focus {
+            border-color: var(--accent);
+            box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+        }
+
+        .gate-form .btn-cyber {
+            width: 100%;
+        }
+
+        #gate-msg {
+            min-height: 1.2em;
+            margin: 0;
+            font-family: monospace;
+            font-size: 0.85rem;
+            color: #ff8a7a;
+        }
+
+        .shake {
+            animation: shake 0.45s ease;
+        }
+
+        @keyframes shake {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-8px); }
+            40% { transform: translateX(8px); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        /* Fire background: behind everything, never clickable. Kept gentle on purpose. */
+        #fire-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.8;
+            overflow: hidden;
+        }
+
+        #fire-canvas {
+            opacity: 0.55;
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+        }
+
+        .fire-glow {
+            position: absolute;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            height: 26vh;
+            background: radial-gradient(ellipse at 50% 100%, rgba(0, 255, 90, 0.15), rgba(0, 200, 60, 0.05) 45%, transparent 72%);
+            mix-blend-mode: screen;
+            animation: flicker 5s ease-in-out infinite alternate;
+        }
+
+        @keyframes flicker {
+            0%   { opacity: 0.75; }
+            30%  { opacity: 1; }
+            60%  { opacity: 0.8; }
+            100% { opacity: 0.95; }
+        }
+
+        @media (max-width: 520px) {
+            .container { padding: 1.5rem; }
+            h1 { font-size: 2rem; }
+            .gate h1 { font-size: 1.5rem; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .wave-char, .fire-glow, .status-dot, .container, .shake { animation: none; }
+        }
+    </style>
+</head>
+<body>
+
+    <div id="fire-layer" aria-hidden="true">
+        <div class="fire-glow"></div>
+        <canvas id="fire-canvas"></canvas>
+    </div>
+
+    <!-- Everything below the lock is stored encrypted in PAYLOAD. Without the password it cannot be read. -->
+    <div class="container gate" id="page">
+        <div class="status-badge">
+            <span class="status-dot"></span>
+            Restricted Access
+        </div>
+
+        <h1>Enter the password</h1>
+        <p class="bio">This page is locked. Type the password to continue.</p>
+
+        <form class="gate-form" id="gate-form" autocomplete="off">
+            <input type="password" id="gate-input" placeholder="Password" aria-label="Password" autofocus required>
+            <button type="submit" class="btn-cyber" id="gate-btn">Unlock</button>
+            <p id="gate-msg" role="alert"></p>
+        </form>
+
+        <div class="actions">
+            <a href="https://lftrg.github.io/r34/" class="btn-cyber">&larr; Back to Main</a>
+        </div>
+    </div>
+
+    <script>
+        (function () {
+            // Encrypted page content: base64( salt[16] + iv[12] + AES-GCM ciphertext )
+            var PAYLOAD = "ggOE+BLVfSHg/ZyMsGq8palCx0iKla1Mq73Wqsu1isi15oMafEl5XGkQijO4LqRExPUFr8OLQ+/9Xythp+LI+KxeR3U9ZBCn9pO0nxe2voDvuLF6oOUqJSOH1AConHghJABk/pxPKlVdc0mgj8UTFPIf5O2VUDpeSLNFIJAZJD+aWZewxG07JnQBeyR0Wn2EHnUe6Ykn2EqX8SaUvYT1h3GwZ4jBtHVN0zbI9hwWNACxIyj5rBOS22nwuCDLUPjB93iZS4AMyrMHUtZ9vauO5Mewlc1aqN7qUT/zEIAFXH9PriDeNXPv4DZ/95b1bJWV3Unzcy/cXwS+UiGoEb4AuXGaKFV/Q0rmiKmnkKtwFZNK79F1Q0rNySaAUGF6yKvzOl6tf2SmsYK0Syjey55WlBUSZK2BYxWIdkKy4/kHckQjFsJf74YRhKtVz9T8MdmhSC+IBADIS8cGGCL4NMaW1V/qzw+OfonYRUISpAHKgmklMvhEZUa9KVF0hteoAn5RwZBNkVoMCVkP2wM7gIc5mmHx7VIIUmFzyftQL8NzVgl7jTJEVbgyUpP2LxtfiUKiS+ZEE9pcSa+1Rx1WXzkE3dXOSJBfCiW2gQyBovMOqB/mdHg/ELposQVzatGiYBDAyN320UR3oqnllT7s7XDs+fVJmfgDGXxVi1/CD5RO6rKQcQWs9mfH7MDmfVd2EuhcRPhw3Cv7cqKEktAmj0uFgIekIcIt0+ypcLrsXKU9BLGJwZfvTb0p0NwgRwkVmt3og6DL+BQyg4YdfXsmj09hKcH1dwBm0WdmufWnGpUMisW2p/MjMDcqFYgBpAqiM7YdmGXoX/6FRtcd5x21xI9eIWv/fn1Esvn34D5fLLs+KElEH2xufWFeAlNhp6ohErC5xxjOyi7OmAFfX2QIz79BdFW6a/Kqf0gJkRvedrtFnzz8EnAC83nIjEFeN1VpGUDS+0i3Wa4TjPOTZXZyoc9ZISuq/ugY5Fp41gGSS0nay92aIx4i3S49kBfWVA==";
+            var ITERATIONS = 250000;
+
+            var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+            var page = document.getElementById('page');
+            var form = document.getElementById('gate-form');
+            var input = document.getElementById('gate-input');
+            var btn = document.getElementById('gate-btn');
+            var msg = document.getElementById('gate-msg');
+
+            function b64ToBytes(b64) {
+                var bin = atob(b64);
+                var out = new Uint8Array(bin.length);
+                for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
+                return out;
+            }
+
+            // Password -> AES key (PBKDF2), then try to decrypt. Wrong password = decryption fails.
+            async function decrypt(password) {
+                var data = b64ToBytes(PAYLOAD);
+                var salt = data.slice(0, 16);
+                var iv = data.slice(16, 28);
+                var ct = data.slice(28);
+                var enc = new TextEncoder();
+                var baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
+                var key = await crypto.subtle.deriveKey(
+                    { name: 'PBKDF2', salt: salt, iterations: ITERATIONS, hash: 'SHA-256' },
+                    baseKey,
+                    { name: 'AES-GCM', length: 256 },
+                    false,
+                    ['decrypt']
+                );
+                var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
+                return new TextDecoder().decode(plain);
+            }
+
+            function fail(text) {
+                msg.textContent = text;
+                page.classList.remove('shake');
+                void page.offsetWidth; // restart the shake animation
+                page.classList.add('shake');
+                input.select();
+            }
+
+            form.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                if (!window.crypto || !crypto.subtle) {
+                    fail('This browser cannot unlock the page here (needs HTTPS).');
+                    return;
+                }
+                btn.disabled = true;
+                msg.textContent = 'Checking...';
+                try {
+                    var html = await decrypt(input.value);
+                    page.classList.remove('gate', 'shake');
+                    page.removeAttribute('id');
+                    page.innerHTML = html;
+                    page.style.animation = 'none';
+                    void page.offsetWidth;
+                    page.style.animation = '';
+                    waveTitle();
+                } catch (err) {
+                    btn.disabled = false;
+                    fail('Wrong password. Try again.');
+                }
+            });
+
+            // Wavy title: split into single letters
+            function waveTitle() {
+                var el = document.getElementById('main-title');
+                if (!el) return;
+                var text = el.textContent;
+                el.textContent = '';
+                var total = Math.max(Array.from(text).length - 1, 1);
+                var index = 0;
+                text.split(' ').forEach(function (word, w, words) {
+                    var wordEl = document.createElement('span');
+                    wordEl.className = 'wave-word';
+                    wordEl.setAttribute('aria-hidden', 'true');
+                    Array.from(word).forEach(function (ch) {
+                        var s = document.createElement('span');
+                        s.className = 'wave-char';
+                        s.textContent = ch;
+                        s.style.setProperty('--i', index);
+                        s.style.setProperty('--t', (index / total).toFixed(3));
+                        wordEl.appendChild(s);
+                        index++;
+                    });
+                    el.appendChild(wordEl);
+                    if (w < words.length - 1) {
+                        el.appendChild(document.createTextNode(' '));
+                        index++;
+                    }
+                });
+            }
+
+            // Matrix digital rain: dim and slow on purpose, drawn on a transparent canvas behind the page
+            function startMatrix() {
+                if (reduceMotion) return;
+
+                var canvas = document.getElementById('fire-canvas');
+                var ctx = canvas.getContext('2d');
+                var size = 16, colw = 13;
+                var chars = ['0', '1'];
+                var w = 0, h = 0, drops = [], speeds = [], heads = [], last = 0;
+
+                function resize() {
+                    var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
+                    w = window.innerWidth;
+                    h = window.innerHeight;
+                    canvas.width = w * dpr;
+                    canvas.height = h * dpr;
+                    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+                    ctx.font = size + 'px Arial, Helvetica, sans-serif';
+                    var cols = Math.ceil(w / colw);
+                    while (drops.length < cols) {
+                        drops.push(-Math.random() * (h / size));
+                        speeds.push(0.35 + Math.random() * 0.6);
+                    }
+                    drops.length = speeds.length = cols;
+                }
+                resize();
+                window.addEventListener('resize', resize);
+
+                function frame(now) {
+                    requestAnimationFrame(frame);
+                    if (now - last < 50) return; // about 20 steps per second
+                    last = now;
+
+                    // fade old characters out (keeps the canvas transparent so the grid still shows)
+                    ctx.globalCompositeOperation = 'destination-out';
+                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
+                    ctx.fillRect(0, 0, w, h);
+                    ctx.globalCompositeOperation = 'source-over';
+
+                    for (var i = 0; i < drops.length; i++) {
+                        if (Math.random() > speeds[i]) continue;
+                        var x = i * colw;
+                        var y = drops[i] * size;
+                        // settle the previous head into a dim green digit (same glyph, so nothing overlaps)
+                        if (y - size >= 0 && y - size < h + size && heads[i]) {
+                            ctx.fillStyle = 'rgba(31, 255, 96, 0.6)';
+                            ctx.fillText(heads[i], x, y - size);
+                        }
+                        // new bright head
+                        if (y >= 0 && y < h + size) {
+                            heads[i] = chars[(Math.random() * chars.length) | 0];
+                            ctx.fillStyle = 'rgba(215, 255, 225, 0.9)';
+                            ctx.fillText(heads[i], x, y);
+                        }
+                        drops[i] += 1;
+                        if (drops[i] * size > h + size && Math.random() > 0.975) {
+                            drops[i] = -Math.random() * 20;
+                            speeds[i] = 0.35 + Math.random() * 0.6;
+                        }
+                    }
+                }
+                requestAnimationFrame(frame);
+            }
+
+            startMatrix();
+        })();
+    </script>
+
+</body>
+</html>
