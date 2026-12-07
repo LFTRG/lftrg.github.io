@@ -3,18 +3,39 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="robots" content="noindex, nofollow">
-    <title>Restricted // R34 Archiver</title>
+    <title>R34 Archiver // Cyber Blue Portfolio</title>
     <style>
+        /* Registered color properties so the blue -> red switch can animate smoothly */
+        @property --bg-dark    { syntax: '<color>'; inherits: true; initial-value: #020813; }
+        @property --grid       { syntax: '<color>'; inherits: true; initial-value: #00aeff; }
+        @property --glass      { syntax: '<color>'; inherits: true; initial-value: #0a192f; }
+        @property --card       { syntax: '<color>'; inherits: true; initial-value: #020c1b; }
+        @property --accent     { syntax: '<color>'; inherits: true; initial-value: #00f3ff; }
+        @property --blue       { syntax: '<color>'; inherits: true; initial-value: #0066ff; }
+        @property --text-main  { syntax: '<color>'; inherits: true; initial-value: #e6f1ff; }
+        @property --text-muted { syntax: '<color>'; inherits: true; initial-value: #8892b0; }
+
         :root {
-            --bg-dark: #021308;
-            --grid: #28ff6a;
-            --glass: #0a2f14;
-            --card: #021b0a;
-            --accent: #1fff60;
-            --blue: #00cc44;
-            --text-main: #e6ffee;
-            --text-muted: #88b094;
+            --bg-dark: #020813;
+            --grid: #00aeff;
+            --glass: #0a192f;
+            --card: #020c1b;
+            --accent: #00f3ff;
+            --blue: #0066ff;
+            --text-main: #e6f1ff;
+            --text-muted: #8892b0;
+        }
+
+        /* Red "corrupted" theme: only the variables change */
+        body.corrupted {
+            --bg-dark: #130204;
+            --grid: #ff283c;
+            --glass: #2f0a0e;
+            --card: #1b0206;
+            --accent: #ff2040;
+            --blue: #cc0020;
+            --text-main: #ffe6ea;
+            --text-muted: #b08890;
         }
 
         * {
@@ -24,7 +45,7 @@
         body {
             font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
             background-color: var(--bg-dark);
-            background-image:
+            background-image: 
                 linear-gradient(color-mix(in srgb, var(--grid) 8%, transparent) 1px, transparent 1px),
                 linear-gradient(90deg, color-mix(in srgb, var(--grid) 8%, transparent) 1px, transparent 1px),
                 radial-gradient(circle at 50% 0%, color-mix(in srgb, var(--blue) 25%, transparent), transparent 70%);
@@ -36,6 +57,23 @@
             display: flex;
             justify-content: center;
             align-items: center;
+            /* Smooth fade between the two themes */
+            transition:
+                --bg-dark 2s ease-in-out,
+                --grid 2s ease-in-out,
+                --glass 2s ease-in-out,
+                --card 2s ease-in-out,
+                --accent 2s ease-in-out,
+                --blue 2s ease-in-out,
+                --text-main 2s ease-in-out,
+                --text-muted 2s ease-in-out;
+        }
+
+        /* While the theme is fading, pause element-level transitions so everything fades in sync */
+        body.switching *:not(#status-text):not(#dont-click):not(#main-title):not(#main-bio),
+        body.switching *::before,
+        body.switching *::after {
+            transition: none !important;
         }
 
         .container {
@@ -52,15 +90,9 @@
                 inset 0 0 20px color-mix(in srgb, var(--blue) 10%, transparent);
             position: relative;
             overflow: hidden;
-            z-index: 1;
-            animation: pageIn 1.2s ease both;
         }
 
-        @keyframes pageIn {
-            from { opacity: 0; transform: translateY(12px); }
-            to   { opacity: 1; transform: translateY(0); }
-        }
-
+        /* Glowing top accent bar */
         .container::before {
             content: '';
             position: absolute;
@@ -71,9 +103,53 @@
             background: linear-gradient(90deg, transparent, var(--accent), var(--blue), transparent);
         }
 
-        /* Password gate is a smaller card than the full page */
-        .container.gate {
-            max-width: 460px;
+        /* Small circular "Don't click" button, top right corner.
+           Completely invisible until the mouse is over it. */
+        .dont-click {
+            position: absolute;
+            top: 12px;
+            right: 14px;
+            width: 20px;
+            height: 20px;
+            padding: 0;
+            border-radius: 50%;
+            border: 1px solid color-mix(in srgb, var(--accent) 60%, transparent);
+            background: radial-gradient(circle, var(--accent) 0 2px, color-mix(in srgb, var(--accent) 12%, transparent) 3px);
+            box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 45%, transparent);
+            cursor: pointer;
+            opacity: 0.2;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+        .dont-click:hover,
+        .dont-click:focus-visible {
+            opacity: 1;
+            transform: scale(1.12);
+        }
+
+        .dont-click:disabled {
+            cursor: default;
+        }
+
+        .dont-click-label {
+            position: absolute;
+            top: 50%;
+            right: calc(100% + 8px);
+            transform: translateY(-50%);
+            font-family: monospace;
+            font-size: 0.55rem;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            white-space: nowrap;
+            color: var(--accent);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .dont-click:hover .dont-click-label,
+        .dont-click:focus-visible .dont-click-label {
+            opacity: 1;
         }
 
         .status-badge {
@@ -92,6 +168,11 @@
             letter-spacing: 1px;
         }
 
+        #status-text {
+            transition: opacity 0.35s ease;
+        }
+
+        /* Secret clickable dot linking to special.html */
         .status-dot {
             display: inline-block;
             width: 8px;
@@ -99,7 +180,13 @@
             background-color: var(--accent);
             border-radius: 50%;
             box-shadow: 0 0 8px var(--accent);
-            animation: pulse 0.6s infinite;
+            animation: pulse 2s infinite;
+            cursor: default;
+            text-decoration: none;
+        }
+
+        body.corrupted .status-dot {
+            animation-duration: 0.6s;
         }
 
         @keyframes pulse {
@@ -111,30 +198,11 @@
             margin: 0 0 0.5rem 0;
             font-size: 2.5rem;
             letter-spacing: -0.5px;
-        }
-
-        .gate h1 {
-            font-size: 1.8rem;
-            color: #ffffff;
-            text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 60%, transparent);
-        }
-
-        .wave-word {
-            display: inline-block;
-            white-space: nowrap;
-        }
-
-        .wave-char {
-            display: inline-block;
-            color: color-mix(in srgb, #ffffff calc((1 - var(--t)) * 100%), var(--accent));
-            text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
-            animation: wave 1.3s ease-in-out infinite;
-            animation-delay: calc(var(--i) * 0.07s);
-        }
-
-        @keyframes wave {
-            0%, 100% { transform: translateY(0); }
-            50% { transform: translateY(-9px); }
+            background: linear-gradient(90deg, #ffffff, var(--accent));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-shadow: 0 0 20px color-mix(in srgb, var(--accent) 20%, transparent);
+            transition: opacity 0.35s ease;
         }
 
         .bio {
@@ -142,6 +210,7 @@
             font-size: 1.05rem;
             line-height: 1.6;
             margin-bottom: 2rem;
+            transition: opacity 0.35s ease;
         }
 
         .section-title {
@@ -163,19 +232,205 @@
             background: linear-gradient(90deg, color-mix(in srgb, var(--accent) 40%, transparent), transparent);
         }
 
+        .projects {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.2rem;
+            margin-bottom: 2rem;
+        }
+
         .card {
             display: block;
+            text-decoration: none;
             background: color-mix(in srgb, var(--card) 70%, transparent);
             border: 1px solid color-mix(in srgb, var(--grid) 20%, transparent);
             border-radius: 10px;
             padding: 1.5rem;
-            margin-bottom: 2rem;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+
+        /* Social buttons: glass cards with brand icon, brand-colored glow and a shine sweep */
+        .socials {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 1rem;
+            font-family: Arial, Helvetica, sans-serif;
+        }
+
+        .social {
+            --brand: var(--accent);
+            --icon-hover: #ffffff;
+            position: relative;
+            display: flex;
+            align-items: center;
+            gap: 0.85rem;
+            padding: 0.85rem 1rem;
+            text-decoration: none;
+            color: var(--text-main);
+            background: linear-gradient(135deg, color-mix(in srgb, var(--card) 85%, transparent), color-mix(in srgb, var(--glass) 70%, transparent));
+            border: 1px solid color-mix(in srgb, var(--grid) 22%, transparent);
+            border-radius: 14px;
+            overflow: hidden;
+            isolation: isolate;
+            transition: transform 0.3s ease, border-color 0.3s ease, box-shadow 0.3s ease;
+            animation: socialIn 0.7s ease backwards;
+        }
+
+        .social:nth-child(2) { animation-delay: 0.08s; }
+        .social:nth-child(3) { animation-delay: 0.16s; }
+        .social:nth-child(4) { animation-delay: 0.24s; }
+
+        @keyframes socialIn {
+            from { opacity: 0; transform: translateY(10px); }
+        }
+
+        /* brand-colored glow that fades in on hover */
+        .social::before {
+            content: '';
+            position: absolute;
+            inset: 0;
+            z-index: -1;
+            background: radial-gradient(120% 140% at 0% 0%, color-mix(in srgb, var(--brand) 24%, transparent), transparent 60%);
+            opacity: 0;
+            transition: opacity 0.35s ease;
+        }
+
+        /* light sweep across the card on hover */
+        .social::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            bottom: 0;
+            left: -60%;
+            width: 40%;
+            z-index: -1;
+            background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.14), transparent);
+            transform: skewX(-20deg);
+            transition: left 0.7s ease;
+        }
+
+        .social:hover,
+        .social:focus-visible {
+            transform: translateY(-4px);
+            border-color: color-mix(in srgb, var(--brand) 65%, transparent);
+            box-shadow: 0 14px 30px -14px color-mix(in srgb, var(--brand) 70%, transparent);
+            outline: none;
+        }
+
+        .social:hover::before,
+        .social:focus-visible::before {
+            opacity: 1;
+        }
+
+        .social:hover::after,
+        .social:focus-visible::after {
+            left: 120%;
+        }
+
+        .social-icon {
+            flex-shrink: 0;
+            width: 42px;
+            height: 42px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            color: var(--brand);
+            background: color-mix(in srgb, var(--brand) 14%, transparent);
+            border: 1px solid color-mix(in srgb, var(--brand) 30%, transparent);
+            transition: background 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+
+        .social-icon svg {
+            width: 22px;
+            height: 22px;
+        }
+
+        .social:hover .social-icon,
+        .social:focus-visible .social-icon {
+            background: var(--brand);
+            color: var(--icon-hover);
+            transform: rotate(-6deg) scale(1.06);
+        }
+
+        .social-text {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+            min-width: 0;
+            flex: 1;
+        }
+
+        .social-text strong {
+            font-size: 1rem;
+            font-weight: 700;
+            letter-spacing: 0.2px;
+            color: #ffffff;
+        }
+
+        .social-text small {
+            font-size: 0.8rem;
+            color: var(--text-muted);
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .social-arrow {
+            flex-shrink: 0;
+            width: 18px;
+            height: 18px;
+            color: var(--text-muted);
+            opacity: 0.7;
+            transition: transform 0.3s ease, color 0.3s ease, opacity 0.3s ease;
+        }
+
+        .social:hover .social-arrow,
+        .social:focus-visible .social-arrow {
+            transform: translate(3px, -3px);
+            color: var(--brand);
+            opacity: 1;
+        }
+
+        @media (max-width: 700px) {
+            .socials {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .social { animation: none; }
+            .social, .social::after, .social-icon, .social-arrow { transition: none; }
+        }
+
+        /* "More Games" button under the Game Corner cards */
+        .more-row {
+            margin: -0.8rem 0 2rem 0;
+            text-align: center;
+        }
+
+        .card:hover {
+            transform: translateY(-4px);
+            border-color: var(--accent);
+            box-shadow: 0 10px 25px -10px color-mix(in srgb, var(--accent) 40%, transparent);
         }
 
         .card h3 {
             margin: 0 0 0.6rem 0;
             color: #ffffff;
             font-size: 1.2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .card h3 span {
+            font-family: monospace;
+            font-size: 0.75rem;
+            color: var(--accent);
+            border: 1px solid color-mix(in srgb, var(--accent) 40%, transparent);
+            padding: 2px 6px;
+            border-radius: 4px;
         }
 
         .card p {
@@ -197,95 +452,292 @@
             background: color-mix(in srgb, var(--accent) 10%, transparent);
             color: var(--accent);
             border: 1px solid var(--accent);
-            border-radius: 6px;
+            border-radius: 999px;
             text-decoration: none;
-            font-family: monospace;
-            font-weight: bold;
+            font-family: Arial, Helvetica, sans-serif;
+            font-weight: 700;
             font-size: 0.95rem;
-            letter-spacing: 1px;
-            text-transform: uppercase;
-            cursor: pointer;
+            letter-spacing: 0.5px;
             box-shadow: 0 0 15px color-mix(in srgb, var(--accent) 20%, transparent);
-            transition: background 0.25s ease, color 0.25s ease, box-shadow 0.25s ease;
+            transition: all 0.25s ease;
         }
 
-        .btn-cyber:hover,
-        .btn-cyber:focus-visible {
+        .btn-cyber:hover {
             background: var(--accent);
             color: var(--bg-dark);
             box-shadow: 0 0 25px color-mix(in srgb, var(--accent) 70%, transparent);
         }
 
-        .btn-cyber:disabled {
-            opacity: 0.6;
-            cursor: wait;
+        /* Keep the real UI above the fire layer */
+        .container {
+            z-index: 1;
         }
 
-        /* Password form */
-        .gate-form {
-            display: flex;
-            flex-direction: column;
-            gap: 0.9rem;
-            margin-bottom: 1.5rem;
+        /* Red mode: wavy title */
+        h1.wave-title {
+            background: none;
         }
 
-        .gate-form input {
-            width: 100%;
-            padding: 0.8rem 1rem;
-            font-family: monospace;
-            font-size: 1rem;
-            letter-spacing: 2px;
-            color: var(--text-main);
-            background: color-mix(in srgb, var(--card) 80%, transparent);
-            border: 1px solid color-mix(in srgb, var(--accent) 45%, transparent);
-            border-radius: 6px;
-            outline: none;
-            transition: border-color 0.25s ease, box-shadow 0.25s ease;
+        .wave-word {
+            display: inline-block;
+            white-space: nowrap;
         }
 
-        .gate-form input:focus {
-            border-color: var(--accent);
-            box-shadow: 0 0 14px color-mix(in srgb, var(--accent) 40%, transparent);
+        .wave-char {
+            display: inline-block;
+            -webkit-text-fill-color: color-mix(in srgb, #ffffff calc((1 - var(--t)) * 100%), var(--accent));
+            text-shadow: 0 0 14px color-mix(in srgb, var(--accent) 70%, transparent);
+            animation: wave 1.3s ease-in-out infinite;
+            animation-delay: calc(var(--i) * 0.07s);
         }
 
-        .gate-form .btn-cyber {
-            width: 100%;
+        @keyframes wave {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-9px); }
         }
 
-        #gate-msg {
-            min-height: 1.2em;
-            margin: 0;
-            font-family: monospace;
-            font-size: 0.85rem;
-            color: #ff8a7a;
-            white-space: pre-line;
-            line-height: 1.5;
+        /* ===== Corruption animation: red shockwave from the button + glitch shake ===== */
+        #shockwave {
+            position: fixed;
+            left: var(--sx, 100%);
+            top: var(--sy, 0);
+            width: 90vmax;
+            height: 90vmax;
+            margin: -45vmax 0 0 -45vmax;
+            border-radius: 50%;
+            z-index: 5;
+            pointer-events: none;
+            opacity: 0;
+            transform: scale(0);
+            background: radial-gradient(circle,
+                rgba(255, 30, 30, 0) 0%,
+                rgba(255, 30, 30, 0) 55%,
+                rgba(255, 60, 40, 0.35) 62%,
+                rgba(255, 30, 30, 0.22) 70%,
+                rgba(255, 30, 30, 0.1) 100%);
         }
 
-        .shake {
-            animation: shake 0.45s ease;
+        #shockwave.go {
+            animation: shockwave 1s cubic-bezier(0.2, 0.7, 0.3, 1) forwards;
         }
 
-        @keyframes shake {
-            0%, 100% { transform: translateX(0); }
-            20% { transform: translateX(-8px); }
-            40% { transform: translateX(8px); }
-            60% { transform: translateX(-5px); }
-            80% { transform: translateX(5px); }
+        @keyframes shockwave {
+            0%   { transform: scale(0);    opacity: 1; }
+            35%  { opacity: 0.85; }
+            70%  { opacity: 0; }
+            100% { transform: scale(0.85); opacity: 0; }
         }
 
-        /* Fire background: behind everything, never clickable. Kept gentle on purpose. */
+        /* quick red flash over the whole screen */
+        #flash {
+            position: fixed;
+            inset: 0;
+            z-index: 6;
+            pointer-events: none;
+            opacity: 0;
+            background: radial-gradient(circle at var(--sx, 100%) var(--sy, 0), rgba(255, 60, 40, 0.5), rgba(255, 0, 0, 0.12) 60%, transparent 85%);
+        }
+
+        #flash.go { animation: flash 0.9s ease-out forwards; }
+
+        @keyframes flash {
+            0%   { opacity: 0; }
+            15%  { opacity: 1; }
+            100% { opacity: 0; }
+        }
+
+        .container.glitching {
+            animation: burstPop 0.95s cubic-bezier(0.2, 0.9, 0.3, 1) 1;
+        }
+
+        @keyframes burstPop {
+            0%   { transform: translate(0, 0) scale(0.925); filter: none; box-shadow: 0 0 60px rgba(255, 40, 60, 0.65); }
+            14%  { transform: translate(-7px, 2px) scale(1.06) skewX(1.8deg); filter: hue-rotate(-25deg) saturate(1.9); }
+            26%  { transform: translate(6px, -2px) scale(0.985); filter: none; }
+            38%  { transform: translate(-4px, 1px) scale(1.025) skewX(-1.2deg); filter: hue-rotate(25deg) saturate(1.7); }
+            52%  { transform: translate(2px, 0) scale(0.995); filter: none; }
+            70%  { transform: translate(-1px, 0) scale(1.008); }
+            100% { transform: translate(0, 0) scale(1); filter: none; box-shadow: none; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            #shockwave.go, #flash.go, .container.glitching { animation: none; }
+        }
+
+        /* ===== Charge-up: strong vibration before the switch ===== */
+        .container.rumbling {
+            animation: rumble 0.9s steps(1, end) 1;
+        }
+
+        @keyframes rumble {
+            0.00% { transform: none; filter: none; }
+            2.22% { transform: translate(0.1px,0.0px) rotate(-0.00deg) scale(1.000); filter: blur(0.0px) drop-shadow(0.0px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.0px 0 0 rgba(0,220,255,.55)); }
+            4.44% { transform: translate(-0.1px,-0.1px) rotate(0.01deg) scale(1.000); filter: blur(0.0px) drop-shadow(0.0px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.0px 0 0 rgba(0,220,255,.55)); }
+            6.67% { transform: translate(0.3px,-0.2px) rotate(-0.02deg) scale(1.000); filter: blur(0.0px) drop-shadow(0.1px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.1px 0 0 rgba(0,220,255,.55)); }
+            8.89% { transform: translate(-0.5px,-0.1px) rotate(-0.04deg) scale(1.000); filter: blur(0.0px) drop-shadow(0.1px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.1px 0 0 rgba(0,220,255,.55)); }
+            11.11% { transform: translate(-0.4px,-0.5px) rotate(-0.06deg) scale(1.001); filter: blur(0.0px) drop-shadow(0.1px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.1px 0 0 rgba(0,220,255,.55)); }
+            13.33% { transform: translate(-0.6px,-0.4px) rotate(-0.06deg) scale(1.002); filter: blur(0.0px) drop-shadow(0.1px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.1px 0 0 rgba(0,220,255,.55)); }
+            15.56% { transform: translate(0.9px,0.4px) rotate(0.08deg) scale(1.001); filter: blur(0.1px) drop-shadow(0.1px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.1px 0 0 rgba(0,220,255,.55)); }
+            17.78% { transform: translate(0.7px,0.9px) rotate(0.07deg) scale(1.003); filter: blur(0.1px) drop-shadow(0.3px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.3px 0 0 rgba(0,220,255,.55)); }
+            20.00% { transform: translate(-1.4px,-1.2px) rotate(0.08deg) scale(1.002); filter: blur(0.1px) drop-shadow(0.4px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.4px 0 0 rgba(0,220,255,.55)); }
+            22.22% { transform: translate(-1.8px,0.6px) rotate(-0.07deg) scale(1.003); filter: blur(0.1px) drop-shadow(0.2px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.2px 0 0 rgba(0,220,255,.55)); }
+            24.44% { transform: translate(1.4px,-1.0px) rotate(-0.16deg) scale(1.004); filter: blur(0.2px) drop-shadow(0.3px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.3px 0 0 rgba(0,220,255,.55)); }
+            26.67% { transform: translate(2.1px,-0.8px) rotate(0.07deg) scale(1.004); filter: blur(0.2px) drop-shadow(0.3px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.3px 0 0 rgba(0,220,255,.55)); }
+            28.89% { transform: translate(1.5px,-2.0px) rotate(-0.21deg) scale(1.003); filter: blur(0.1px) drop-shadow(0.7px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.7px 0 0 rgba(0,220,255,.55)); }
+            31.11% { transform: translate(-1.7px,1.6px) rotate(-0.09deg) scale(1.004); filter: blur(0.1px) drop-shadow(0.7px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.7px 0 0 rgba(0,220,255,.55)); }
+            33.33% { transform: translate(-3.4px,2.1px) rotate(0.19deg) scale(1.004); filter: blur(0.2px) drop-shadow(0.4px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.4px 0 0 rgba(0,220,255,.55)); }
+            35.56% { transform: translate(3.1px,-2.0px) rotate(0.14deg) scale(1.005); filter: blur(0.3px) drop-shadow(0.7px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.7px 0 0 rgba(0,220,255,.55)); }
+            37.78% { transform: translate(3.8px,-2.7px) rotate(-0.31deg) scale(1.005); filter: blur(0.4px) drop-shadow(0.6px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.6px 0 0 rgba(0,220,255,.55)); }
+            40.00% { transform: translate(4.1px,2.8px) rotate(0.39deg) scale(1.005); filter: blur(0.2px) drop-shadow(1.0px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.0px 0 0 rgba(0,220,255,.55)); }
+            42.22% { transform: translate(3.3px,2.1px) rotate(0.38deg) scale(1.008); filter: blur(0.5px) drop-shadow(0.8px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.8px 0 0 rgba(0,220,255,.55)); }
+            44.44% { transform: translate(3.6px,3.6px) rotate(0.46deg) scale(1.011); filter: blur(0.4px) drop-shadow(1.0px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.0px 0 0 rgba(0,220,255,.55)); }
+            46.67% { transform: translate(-5.3px,-4.2px) rotate(0.25deg) scale(1.004); filter: blur(0.5px) drop-shadow(0.9px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.9px 0 0 rgba(0,220,255,.55)); }
+            48.89% { transform: translate(5.0px,4.0px) rotate(0.44deg) scale(1.004); filter: blur(0.3px) drop-shadow(1.0px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.0px 0 0 rgba(0,220,255,.55)); }
+            51.11% { transform: translate(-5.8px,-2.5px) rotate(-0.57deg) scale(1.014); filter: blur(0.3px) drop-shadow(1.5px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.5px 0 0 rgba(0,220,255,.55)); }
+            53.33% { transform: translate(-6.9px,3.7px) rotate(-0.37deg) scale(1.008); filter: blur(0.6px) drop-shadow(0.8px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.8px 0 0 rgba(0,220,255,.55)); }
+            55.56% { transform: translate(-6.4px,-3.5px) rotate(0.38deg) scale(1.008); filter: blur(0.5px) drop-shadow(0.9px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.9px 0 0 rgba(0,220,255,.55)); }
+            57.78% { transform: translate(6.2px,-3.5px) rotate(0.47deg) scale(1.009); filter: blur(0.6px) drop-shadow(1.9px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.9px 0 0 rgba(0,220,255,.55)); }
+            60.00% { transform: translate(-5.9px,4.7px) rotate(0.46deg) scale(1.008); filter: blur(0.5px) drop-shadow(1.4px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.4px 0 0 rgba(0,220,255,.55)); }
+            62.22% { transform: translate(-7.2px,-4.1px) rotate(-0.44deg) scale(1.010); filter: blur(0.9px) drop-shadow(1.6px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.6px 0 0 rgba(0,220,255,.55)); }
+            64.44% { transform: translate(6.7px,6.9px) rotate(0.41deg) scale(1.020); filter: blur(0.6px) drop-shadow(2.3px 0 0 rgba(255,40,60,.65)) drop-shadow(-2.3px 0 0 rgba(0,220,255,.55)); }
+            66.67% { transform: translate(-8.6px,4.3px) rotate(0.51deg) scale(1.011); filter: blur(1.1px) drop-shadow(1.7px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.7px 0 0 rgba(0,220,255,.55)); }
+            68.89% { transform: translate(7.7px,-3.7px) rotate(0.43deg) scale(1.007); filter: blur(0.5px) drop-shadow(1.6px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.6px 0 0 rgba(0,220,255,.55)); }
+            71.11% { transform: translate(6.8px,5.6px) rotate(-0.45deg) scale(1.012); filter: blur(0.5px) drop-shadow(2.7px 0 0 rgba(255,40,60,.65)) drop-shadow(-2.7px 0 0 rgba(0,220,255,.55)); }
+            73.33% { transform: translate(9.2px,5.8px) rotate(-0.31deg) scale(1.010); filter: blur(0.6px) drop-shadow(2.3px 0 0 rgba(255,40,60,.65)) drop-shadow(-2.3px 0 0 rgba(0,220,255,.55)); }
+            75.56% { transform: translate(8.7px,-5.5px) rotate(-0.34deg) scale(1.012); filter: blur(0.8px) drop-shadow(2.8px 0 0 rgba(255,40,60,.65)) drop-shadow(-2.8px 0 0 rgba(0,220,255,.55)); }
+            77.78% { transform: translate(-8.9px,-8.3px) rotate(0.98deg) scale(1.024); filter: blur(0.9px) drop-shadow(2.5px 0 0 rgba(255,40,60,.65)) drop-shadow(-2.5px 0 0 rgba(0,220,255,.55)); }
+            80.00% { transform: translate(-9.5px,8.3px) rotate(1.01deg) scale(1.022); filter: blur(0.9px) drop-shadow(1.9px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.9px 0 0 rgba(0,220,255,.55)); }
+            82.22% { transform: translate(7.7px,7.0px) rotate(1.16deg) scale(1.020); filter: blur(0.9px) drop-shadow(2.4px 0 0 rgba(255,40,60,.65)) drop-shadow(-2.4px 0 0 rgba(0,220,255,.55)); }
+            84.44% { transform: translate(-12.2px,-5.9px) rotate(-1.05deg) scale(1.024); filter: blur(0.5px) drop-shadow(2.9px 0 0 rgba(255,40,60,.65)) drop-shadow(-2.9px 0 0 rgba(0,220,255,.55)); }
+            86.67% { transform: translate(-12.4px,4.7px) rotate(-0.58deg) scale(1.024); filter: blur(1.6px) drop-shadow(3.0px 0 0 rgba(255,40,60,.65)) drop-shadow(-3.0px 0 0 rgba(0,220,255,.55)); }
+            88.89% { transform: translate(-13.0px,7.6px) rotate(-0.97deg) scale(1.020); filter: blur(0.7px) drop-shadow(2.9px 0 0 rgba(255,40,60,.65)) drop-shadow(-2.9px 0 0 rgba(0,220,255,.55)); }
+            91.11% { transform: translate(-13.1px,-10.0px) rotate(0.47deg) scale(1.024); filter: blur(1.5px) drop-shadow(3.7px 0 0 rgba(255,40,60,.65)) drop-shadow(-3.7px 0 0 rgba(0,220,255,.55)); }
+            93.33% { transform: translate(-9.5px,-5.9px) rotate(0.75deg) scale(1.028); filter: blur(0.8px) drop-shadow(1.4px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.4px 0 0 rgba(0,220,255,.55)); }
+            95.56% { transform: translate(7.0px,-5.4px) rotate(0.73deg) scale(1.013); filter: blur(0.7px) drop-shadow(1.2px 0 0 rgba(255,40,60,.65)) drop-shadow(-1.2px 0 0 rgba(0,220,255,.55)); }
+            97.78% { transform: translate(-4.1px,1.9px) rotate(-0.34deg) scale(1.009); filter: blur(0.3px) drop-shadow(0.7px 0 0 rgba(255,40,60,.65)) drop-shadow(-0.7px 0 0 rgba(0,220,255,.55)); }
+            100.00% { transform: none; filter: none; }
+        }
+
+
+        /* the grid jolts the opposite way, like the whole camera is shaking */
+        body.shaking {
+            animation: bgShake 0.9s steps(1, end) 1;
+        }
+
+        @keyframes bgShake {
+            0.00% { background-position: 0 0, 0 0, 0 0; }
+            2.22% { background-position: -0.0px -0.0px, -0.0px -0.0px, 0 0; }
+            4.44% { background-position: 0.1px 0.1px, 0.1px 0.1px, 0 0; }
+            6.67% { background-position: -0.2px 0.1px, -0.2px 0.1px, 0 0; }
+            8.89% { background-position: 0.3px 0.1px, 0.3px 0.1px, 0 0; }
+            11.11% { background-position: 0.2px 0.3px, 0.2px 0.3px, 0 0; }
+            13.33% { background-position: 0.3px 0.2px, 0.3px 0.2px, 0 0; }
+            15.56% { background-position: -0.6px -0.3px, -0.6px -0.3px, 0 0; }
+            17.78% { background-position: -0.4px -0.5px, -0.4px -0.5px, 0 0; }
+            20.00% { background-position: 0.9px 0.7px, 0.9px 0.7px, 0 0; }
+            22.22% { background-position: 1.1px -0.4px, 1.1px -0.4px, 0 0; }
+            24.44% { background-position: -0.9px 0.6px, -0.9px 0.6px, 0 0; }
+            26.67% { background-position: -1.3px 0.5px, -1.3px 0.5px, 0 0; }
+            28.89% { background-position: -0.9px 1.2px, -0.9px 1.2px, 0 0; }
+            31.11% { background-position: 1.0px -0.9px, 1.0px -0.9px, 0 0; }
+            33.33% { background-position: 2.1px -1.3px, 2.1px -1.3px, 0 0; }
+            35.56% { background-position: -1.9px 1.2px, -1.9px 1.2px, 0 0; }
+            37.78% { background-position: -2.3px 1.6px, -2.3px 1.6px, 0 0; }
+            40.00% { background-position: -2.4px -1.7px, -2.4px -1.7px, 0 0; }
+            42.22% { background-position: -2.0px -1.3px, -2.0px -1.3px, 0 0; }
+            44.44% { background-position: -2.2px -2.2px, -2.2px -2.2px, 0 0; }
+            46.67% { background-position: 3.2px 2.5px, 3.2px 2.5px, 0 0; }
+            48.89% { background-position: -3.0px -2.4px, -3.0px -2.4px, 0 0; }
+            51.11% { background-position: 3.5px 1.5px, 3.5px 1.5px, 0 0; }
+            53.33% { background-position: 4.2px -2.2px, 4.2px -2.2px, 0 0; }
+            55.56% { background-position: 3.9px 2.1px, 3.9px 2.1px, 0 0; }
+            57.78% { background-position: -3.7px 2.1px, -3.7px 2.1px, 0 0; }
+            60.00% { background-position: 3.6px -2.8px, 3.6px -2.8px, 0 0; }
+            62.22% { background-position: 4.3px 2.4px, 4.3px 2.4px, 0 0; }
+            64.44% { background-position: -4.0px -4.2px, -4.0px -4.2px, 0 0; }
+            66.67% { background-position: 5.2px -2.6px, 5.2px -2.6px, 0 0; }
+            68.89% { background-position: -4.6px 2.2px, -4.6px 2.2px, 0 0; }
+            71.11% { background-position: -4.1px -3.3px, -4.1px -3.3px, 0 0; }
+            73.33% { background-position: -5.5px -3.5px, -5.5px -3.5px, 0 0; }
+            75.56% { background-position: -5.2px 3.3px, -5.2px 3.3px, 0 0; }
+            77.78% { background-position: 5.3px 5.0px, 5.3px 5.0px, 0 0; }
+            80.00% { background-position: 5.7px -5.0px, 5.7px -5.0px, 0 0; }
+            82.22% { background-position: -4.6px -4.2px, -4.6px -4.2px, 0 0; }
+            84.44% { background-position: 7.3px 3.5px, 7.3px 3.5px, 0 0; }
+            86.67% { background-position: 7.5px -2.8px, 7.5px -2.8px, 0 0; }
+            88.89% { background-position: 7.8px -4.5px, 7.8px -4.5px, 0 0; }
+            91.11% { background-position: 7.9px 6.0px, 7.9px 6.0px, 0 0; }
+            93.33% { background-position: 5.7px 3.5px, 5.7px 3.5px, 0 0; }
+            95.56% { background-position: -4.2px 3.2px, -4.2px 3.2px, 0 0; }
+            97.78% { background-position: 2.4px -1.1px, 2.4px -1.1px, 0 0; }
+            100.00% { background-position: 0 0, 0 0, 0 0; }
+        }
+
+        .dont-click.charging {
+            opacity: 1 !important;
+            animation: btnShake 0.1s linear infinite;
+        }
+
+        @keyframes btnShake {
+            0%   { transform: translate(-3px, 2px); }
+            25%  { transform: translate(3px, -3px); }
+            50%  { transform: translate(-2px, -2px); }
+            75%  { transform: translate(3px, 3px); }
+            100% { transform: translate(-3px, 2px); }
+        }
+
+        @keyframes btnGlow {
+            from { box-shadow: 0 0 0 rgba(255, 40, 60, 0); background: var(--accent); }
+            to   { box-shadow: 0 0 26px 8px rgba(255, 40, 60, 0.9); background: #ff2040; }
+        }
+
+        /* ===== Click ripple: small shockwave in the current theme color ===== */
+        .ripple {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 20px;
+            height: 20px;
+            margin: -10px 0 0 -10px;
+            border-radius: 50%;
+            border: 2px solid var(--grid);
+            box-shadow: 0 0 14px var(--grid), inset 0 0 10px color-mix(in srgb, var(--grid) 60%, transparent);
+            background: radial-gradient(circle, color-mix(in srgb, var(--grid) 35%, transparent), transparent 70%);
+            pointer-events: none;
+            z-index: 7;
+            animation: ripple 0.6s ease-out forwards;
+        }
+
+        @keyframes ripple {
+            from { transform: translate(var(--rx), var(--ry)) scale(0.2); opacity: 0.95; }
+            to   { transform: translate(var(--rx), var(--ry)) scale(6.5); opacity: 0; }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .container.rumbling, body.shaking, .dont-click.charging, .ripple { animation: none; }
+            .ripple { display: none; }
+        }
+
+        /* Red mode: fire background (behind everything, never clickable) */
         #fire-layer {
             position: fixed;
             inset: 0;
             z-index: 0;
             pointer-events: none;
-            opacity: 0.8;
+            opacity: 0;
             overflow: hidden;
         }
 
+        #fire-layer.on {
+            animation: fireIn 2s ease forwards;
+        }
+
+        @keyframes fireIn {
+            from { opacity: 0; }
+            to { opacity: 0.8; }
+        }
+
         #fire-canvas {
-            opacity: 0.55;
             position: absolute;
             inset: 0;
             width: 100%;
@@ -298,7 +750,7 @@
             right: 0;
             bottom: 0;
             height: 26vh;
-            background: radial-gradient(ellipse at 50% 100%, rgba(0, 255, 90, 0.15), rgba(0, 200, 60, 0.05) 45%, transparent 72%);
+            background: radial-gradient(ellipse at 50% 100%, rgba(255, 90, 0, 0.17), rgba(255, 30, 0, 0.06) 45%, transparent 72%);
             mix-blend-mode: screen;
             animation: flicker 5s ease-in-out infinite alternate;
         }
@@ -310,14 +762,53 @@
             100% { opacity: 0.95; }
         }
 
-        @media (max-width: 520px) {
-            .container { padding: 1.5rem; }
-            h1 { font-size: 2rem; }
-            .gate h1 { font-size: 1.5rem; }
+        /* Red mode: the normal content fades away and only the dark-side link remains */
+        .normal-content.hide {
+            animation: normalOut 0.5s ease forwards;
+        }
+
+        @keyframes normalOut {
+            to { opacity: 0; transform: translateY(-6px); }
+        }
+
+        .dark-content {
+            display: none;
+        }
+
+        .dark-content.show {
+            display: block;
+            animation: darkIn 1.2s ease both;
+        }
+
+        @keyframes darkIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to   { opacity: 1; transform: translateY(0); }
+        }
+
+        .dark-card {
+            padding: 2rem;
+            border-color: var(--accent);
+            animation: darkPulse 3s ease-in-out infinite alternate;
+        }
+
+        .dark-card h3 {
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .dark-card p {
+            color: var(--text-main);
+            font-size: 1rem;
+            line-height: 1.7;
+        }
+
+        @keyframes darkPulse {
+            from { box-shadow: 0 0 16px color-mix(in srgb, var(--accent) 18%, transparent), inset 0 0 18px color-mix(in srgb, var(--accent) 8%, transparent); }
+            to   { box-shadow: 0 0 36px color-mix(in srgb, var(--accent) 38%, transparent), inset 0 0 28px color-mix(in srgb, var(--accent) 14%, transparent); }
         }
 
         @media (prefers-reduced-motion: reduce) {
-            .wave-char, .fire-glow, .status-dot, .container, .shake { animation: none; }
+            .wave-char, .fire-glow, .dark-card, .normal-content.hide, .dark-content.show { animation: none; }
         }
 
         /* ===== Polished look (shared by every page): clear Arial font, glass cards, brand glow + shine ===== */
@@ -515,134 +1006,6 @@
             .projects .card { animation: none; }
             .card, .card::after, .card-icon { transition: none; }
         }
-
-        /* true.html extras */
-        .gate .status-badge { margin-bottom: 1.2rem; }
-        .gate-form input { letter-spacing: 1px; }
-
-        /* ===== Unlocked mode: rainbow gradient + hollow aura rings ===== */
-        body.unlocked {
-            --bg-dark: #12031f;
-            --grid: #ffffff;
-            --glass: #1a0830;
-            --card: #12031f;
-            --accent: #ffffff;
-            --blue: #ff5ccf;
-            --text-muted: #d9c9ee;
-            background-image: linear-gradient(105deg, #ff2fa0 0%, #ff7a2f 18%, #ffd21f 36%, #b6f01f 50%, #2dff7a 64%, #1fb8ff 82%, #3d6bff 100%);
-            background-size: 260% 260%;
-            background-attachment: fixed;
-            animation: rainbowShift 18s ease-in-out infinite alternate;
-        }
-
-        @keyframes rainbowShift {
-            0%   { background-position: 0% 0%; }
-            50%  { background-position: 70% 100%; }
-            100% { background-position: 100% 30%; }
-        }
-
-        body.unlocked #fire-layer { display: none; }
-
-        /* soft drifting color blobs that keep the rainbow moving around */
-        .flow-layer {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none;
-        }
-
-        .flow-layer .blob {
-            position: absolute;
-            width: 75vmax;
-            height: 75vmax;
-            border-radius: 50%;
-            filter: blur(70px);
-            opacity: 0.75;
-            will-change: transform;
-        }
-
-        .flow-layer .b1 { background: #ff2fa0; left: -30vmax; bottom: -35vmax; animation: driftA 19s ease-in-out infinite alternate; }
-        .flow-layer .b2 { background: #ff8a1f; left: -10vmax; top: -30vmax;  animation: driftB 23s ease-in-out infinite alternate; }
-        .flow-layer .b3 { background: #ffe91f; left: 25vw;   top: 10vh;      animation: driftC 27s ease-in-out infinite alternate; }
-        .flow-layer .b4 { background: #2dff7a; right: -20vmax; bottom: -30vmax; animation: driftB 21s ease-in-out infinite alternate-reverse; }
-        .flow-layer .b5 { background: #1f8cff; right: -30vmax; top: -30vmax; animation: driftA 25s ease-in-out infinite alternate-reverse; }
-
-        @keyframes driftA {
-            0%   { transform: translate(0, 0) scale(1); }
-            50%  { transform: translate(40vw, -25vh) scale(1.2); }
-            100% { transform: translate(15vw, 30vh) scale(0.9); }
-        }
-        @keyframes driftB {
-            0%   { transform: translate(0, 0) scale(1.1); }
-            50%  { transform: translate(-30vw, 35vh) scale(0.9); }
-            100% { transform: translate(25vw, 15vh) scale(1.25); }
-        }
-        @keyframes driftC {
-            0%   { transform: translate(-25vw, -10vh) scale(0.9); }
-            50%  { transform: translate(20vw, 30vh) scale(1.2); }
-            100% { transform: translate(35vw, -20vh) scale(1); }
-        }
-
-        .aura-layer {
-            position: fixed;
-            inset: 0;
-            z-index: 0;
-            overflow: hidden;
-            pointer-events: none;
-        }
-
-        /* hollow ring = thick colored border with a transparent middle, then blurred into a glow */
-        .aura-layer .ring {
-            position: absolute;
-            border-radius: 50%;
-            border: 38px solid #ffffff;
-            background: transparent;
-            filter: blur(22px);
-            opacity: 0.55;
-            mix-blend-mode: screen;
-            animation: auraPulse 7s ease-in-out infinite, auraHue 10s linear infinite;
-        }
-
-        .aura-layer .r1 { width: 70vmin; height: 70vmin; left: -12vmin; top: -14vmin; border-color: #ff4fd8; }
-        .aura-layer .r2 { width: 85vmin; height: 85vmin; right: -18vmin; top: 10vh; border-color: #29d9ff; animation-delay: -2s, -3s; }
-        .aura-layer .r3 { width: 60vmin; height: 60vmin; left: 22vw; bottom: -20vmin; border-color: #ffe14d; animation-delay: -4s, -6s; }
-        .aura-layer .r4 { width: 45vmin; height: 45vmin; right: 12vw; top: -10vmin; border-color: #3dff7a; animation-delay: -1s, -8s; }
-
-        @keyframes auraPulse {
-            0%, 100% { transform: scale(0.9); opacity: 0.4; }
-            50%      { transform: scale(1.12); opacity: 0.7; }
-        }
-
-        @keyframes auraHue {
-            to { filter: blur(22px) hue-rotate(360deg); }
-        }
-
-        body.unlocked .container {
-            background: color-mix(in srgb, var(--glass) 72%, transparent);
-            border-color: rgba(255, 255, 255, 0.35);
-            box-shadow: 0 0 40px rgba(255, 255, 255, 0.18), inset 0 0 24px rgba(255, 255, 255, 0.06);
-        }
-
-        body.unlocked .container::before {
-            background: linear-gradient(90deg, #ff3b3b, #ffe14d, #3dff7a, #29d9ff, #b455ff, #ff3b3b);
-        }
-
-        body.unlocked h1#main-title { animation: hueSpin 8s linear infinite; }
-
-        @keyframes hueSpin { to { filter: hue-rotate(360deg); } }
-
-        body.unlocked .wave-char {
-            color: hsl(calc(var(--t) * 340), 95%, 68%);
-            text-shadow: 0 0 16px hsla(calc(var(--t) * 340), 95%, 65%, 0.7);
-        }
-
-        body.unlocked .btn-cyber { border-color: rgba(255, 255, 255, 0.7); }
-        body.unlocked .btn-cyber:hover { color: #12031f; }
-
-        @media (prefers-reduced-motion: reduce) {
-            body.unlocked, .aura-layer .ring, .flow-layer .blob, body.unlocked h1#main-title { animation: none; }
-        }
     </style>
 </head>
 <body>
@@ -666,148 +1029,145 @@
         </defs>
     </svg>
 
+    <div id="shockwave" aria-hidden="true"></div>
+    <div id="flash" aria-hidden="true"></div>
+
     <div id="fire-layer" aria-hidden="true">
         <div class="fire-glow"></div>
         <canvas id="fire-canvas"></canvas>
     </div>
 
-    <!-- Everything below the lock is stored encrypted in PAYLOAD. Without the password it cannot be read. -->
-    <div class="container gate" id="page">
+    <div class="container">
+        <button type="button" class="dont-click" id="dont-click" aria-label="Don't click">
+            <span class="dont-click-label">Don't click</span>
+        </button>
+
         <div class="status-badge">
-            <span class="status-dot"></span>
-            Restricted Access
+            <a href="special.html" class="status-dot" aria-label="Special Page"></a>
+            <span id="status-text">System Online</span> // GitHub Pages
         </div>
 
-        <h1>Enter the password</h1>
-        <p class="bio">This page is locked. Type the password to continue.</p>
+        <h1 id="main-title">R34 Archiver</h1>
+        <p class="bio" id="main-bio">
+            The developer who used AI to build it all, turning ideas into working tools one prompt at a time. Welcome to my digital hub.
+        </p>
 
-        <form class="gate-form" id="gate-form" autocomplete="off">
-            <input type="password" id="gate-input" placeholder="Password" aria-label="Password" autofocus required>
-            <button type="submit" class="btn-cyber" id="gate-btn">Unlock</button>
-            <p id="gate-msg" role="alert"></p>
-        </form>
+        <div class="normal-content" id="normal-content">
 
-        <div class="actions">
-            <a href="https://lftrg.github.io/" class="btn-cyber">&larr; Back to Main</a>
+        <div class="section-title">My Information</div>
+
+        <div class="projects">
+            <div class="card" style="--brand:#7aa7ff">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-clock"/></svg></span>
+                <div class="card-body">
+                    <h3>Coming soon...</h3>
+                    <p>Yeah you can literally see</p>
+                </div>
+            </div>
+            <a href="https://www.roblox.com/ko/users/2416767788/profile" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#ff6b6b">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-user"/></svg></span>
+                <div class="card-body">
+                    <h3>My Roblox Profile <span>VIEW &rarr;</span></h3>
+                    <p>Come say hi on Roblox! Check out my avatar, the games I play, and what I'm up to in the blocky metaverse.</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="section-title">Game Corner</div>
+
+        <div class="projects">
+            <a href="https://rhythmplus.io/" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#ff6bd6">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-music"/></svg></span>
+                <div class="card-body">
+                    <h3>Rhythm Plus+ <span>PLAY &rarr;</span></h3>
+                    <p>Online web-based rhythm game—test your timing, play community beatmaps, and hit the beat.</p>
+                </div>
+            </a>
+            <a href="https://willard.fun" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#7cf29a">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-gamepad"/></svg></span>
+                <div class="card-body">
+                    <h3>Willard <span>PLAY &rarr;</span></h3>
+                    <p>Explore online browser-based gaming and entertainment right from your dashboard.</p>
+                </div>
+            </a>
+            <a href="https://neal.fun" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#ffd24d; --icon-hover:#1a1300">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-sparkles"/></svg></span>
+                <div class="card-body">
+                    <h3>Neal.fun <span>PLAY &rarr;</span></h3>
+                    <p>Creative interactive web experiences, mini-games, and quirky exploratory applications.</p>
+                </div>
+            </a>
+            <a href="https://www.whatbeatsrock.com/" target="_blank" rel="noopener noreferrer" class="card" style="--brand:#b392ff">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-rock"/></svg></span>
+                <div class="card-body">
+                    <h3>What Beats Rock <span>PLAY &rarr;</span></h3>
+                    <p>A free word game where an AI judge decides if your answer beats the last one. It starts with rock, so how far can you go?</p>
+                </div>
+            </a>
+        </div>
+
+        <div class="more-row">
+            <a href="games.html" class="btn-cyber">More Games &darr;</a>
+        </div>
+
+        <div class="socials">
+            <a href="https://github.com/LFTRG" target="_blank" rel="noopener noreferrer" class="social" style="--brand:#e6edf3; --icon-hover:#0d1117;">
+                <span class="social-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg>
+                </span>
+                <span class="social-text"><strong>GitHub</strong><small>@LFTRG</small></span>
+                <svg class="social-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="https://www.youtube.com/channel/UCo_nN1jqx3mgOX8eFkRlAcg/" target="_blank" rel="noopener noreferrer" class="social" style="--brand:#ff3b3b;">
+                <span class="social-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M23.498 6.186a3.016 3.016 0 0 0-2.122-2.136C19.505 3.545 12 3.545 12 3.545s-7.505 0-9.377.505A3.017 3.017 0 0 0 .502 6.186C0 8.07 0 12 0 12s0 3.93.502 5.814a3.016 3.016 0 0 0 2.122 2.136c1.871.505 9.376.505 9.376.505s7.505 0 9.377-.505a3.015 3.015 0 0 0 2.122-2.136C24 15.93 24 12 24 12s0-3.93-.502-5.814zM9.545 15.568V8.432L15.818 12l-6.273 3.568z"/></svg>
+                </span>
+                <span class="social-text"><strong>YouTube</strong><small>Watch my videos</small></span>
+                <svg class="social-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="https://discord.gg/gNHd7ejBGj" target="_blank" rel="noopener noreferrer" class="social" style="--brand:#7983f5;">
+                <span class="social-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg>
+                </span>
+                <span class="social-text"><strong>Discord</strong><small>Join the server</small></span>
+                <svg class="social-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+            <a href="https://www.tiktok.com/@lftrg_" target="_blank" rel="noopener noreferrer" class="social" style="--brand:#b455ff;">
+                <span class="social-icon">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M12.525.02c1.31-.02 2.61-.01 3.91-.02.08 1.53.63 3.09 1.75 4.17 1.12 1.11 2.7 1.62 4.24 1.79v4.03c-1.44-.05-2.89-.35-4.2-.97-.57-.26-1.1-.59-1.62-.93-.01 2.92.01 5.84-.02 8.75-.08 1.4-.54 2.79-1.35 3.94-1.31 1.92-3.58 3.17-5.91 3.21-1.43.08-2.86-.31-4.08-1.03-2.02-1.19-3.44-3.37-3.65-5.71-.02-.5-.03-1-.01-1.49.18-1.9 1.12-3.72 2.58-4.96 1.66-1.44 3.98-2.13 6.15-1.72.02 1.48-.04 2.96-.04 4.44-.99-.32-2.15-.23-3.02.37-.63.41-1.11 1.04-1.36 1.75-.21.51-.15 1.07-.14 1.61.24 1.64 1.82 3.02 3.5 2.87 1.12-.01 2.19-.66 2.77-1.61.19-.33.4-.67.41-1.06.1-1.79.06-3.57.07-5.36.01-4.03-.01-8.05.02-12.07z"/></svg>
+                </span>
+                <span class="social-text"><strong>TikTok</strong><small>@lftrg_</small></span>
+                <svg class="social-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 17 17 7M8 7h9v9" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            </a>
+        </div>
+        </div>
+
+        <!-- Only shown in red mode, after the normal content has faded away -->
+        <div class="dark-content" id="dark-content">
+            <a href="true.html" class="card dark-card">
+                <span class="card-icon"><svg viewBox="0 0 24 24" aria-hidden="true"><use href="#i-eye"/></svg></span>
+                <div class="card-body">
+                    <h3>My true dark side.. <span>ENTER &rarr;</span></h3>
+                    <p>The mask is off. Behind the clean UI and the friendly links lives something that never sleeps: a mind that codes at 3 AM, argues with machines, and grins when everything finally breaks. It doesn't ask for permission. It only asks for a password. Step closer... if you dare.</p>
+                </div>
+            </a>
         </div>
     </div>
 
     <script>
+        // One-way switch: once pressed, the page stays red until it is refreshed
         (function () {
-            // Encrypted page content: base64( salt[16] + iv[12] + AES-GCM ciphertext )
-            var PAYLOAD = "5vI2n9AttSIXwuz3k2d+m1SSHTuXsQ3rympnM/84xlpNoOQHI6sOIl7VvFt+ngbRl0APaqT0BwDfXRqDbmOPcChV5U3EmFkiX5ZFGvHXAEflLFc8vraRhrVKqJ9Q5hCNew2+CHc1fi7JqYkf1U7vnExu+3P7yP9ko0hLTXOKUpnBspJ8pRJAVukMnS5NxM3ZOlXG3xmQwfl1IfQrdk5H5zhDv3EX9Mz88fTJAw7/s81epgbrld7BEcdwRNGmxOj0928IzPPV5xJutExkW2eJVk3MfoimdxtkgrORX4sQoY+oZtGlEa1sQ6z9LhObCPlLhiILMpEFhYPa0Go3f/qdGoauTfy3ZIU6XTqj+anOSimSVSH/GYm/gRUyFJ7+tfY8NiUpYWoScfagKAaWaZAihuVFtmUoI7syCFfIsHpEzQP1NPUxk+sufCNRrfifgldYaSGQJFKh+cRhTOGgPSq2dCt/9uiRkHi1/uopG3nwIUVC17mrjDVJlleDMHhvrcrHXdlNEtIqqsuATJ9R1B0Nx4LKvA8KTa+fZFRYMTr5MLL1LZ+TDODPrqn6HegLVO5IcXnECHSludiVd2XycynFTxXo0ISNBvIudegxQo1p+R2D7hqi9v/v6BiiGcS8N50IAfwg7CjeMXVketYsmNHOEkdkSWmxnTAccgM584K4NW/wCMrN+EyYQ/q6lJbI/vAppT/INzp0/4sfhCNbLC51Mfty8lh11oc+fBgA1oQnG5XhzkWhRFul7Bsm/UYxm8LlrqIQ30tXCh3cJP05pVH5YrPgQSzpaedql/+iNil9Q1ynoAQOyC4EQBqgn5Q08lfF4sJV29A5lYLzEShGRgZVV8dCq7V4h8OGy8KPv3bwHfh/XU//8KKG681gRlzImbrxf1t8tD8oNmujXxuCVBlR83M/X/6yNaO2g2kK35t5YnpuNHXl8+QsmO7CDVG/ns3SwD7UXyohEUAYsvTe3xsWhEDPCxfTLtGKZKlKs1qnRGQnr5qxR0/UFfsn1L57gcZK3IVdJKBMfj0IvGo6N+vVh9TDe0RptCT9frfpEfnR0rysc2Mi/ydYI41V4gLk4d7ykhyEz3+paEzl8eLnCVNISLEd7XPMLD6Yfofe5SGHCahereAmJtvu8rRb9stmhxo16xjGOrNwj46qcW6pQSzNqvil5pvMqIjfLXswY7FxfcYQVwBZY4yj/bgHl1cNKQqTrkwJiD6stvkOqiObVbv9rb41duLwVOcqYCfivVKQoQ==";
-            var ITERATIONS = 250000;
-
+            var btn = document.getElementById('dont-click');
+            var status = document.getElementById('status-text');
+            var body = document.body;
+            var fireLayer = document.getElementById('fire-layer');
+            var canvas = document.getElementById('fire-canvas');
             var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-            var page = document.getElementById('page');
-            var form = document.getElementById('gate-form');
-            var input = document.getElementById('gate-input');
-            var btn = document.getElementById('gate-btn');
-            var msg = document.getElementById('gate-msg');
 
-            function b64ToBytes(b64) {
-                var bin = atob(b64);
-                var out = new Uint8Array(bin.length);
-                for (var i = 0; i < bin.length; i++) out[i] = bin.charCodeAt(i);
-                return out;
-            }
-
-            // Password -> AES key (PBKDF2), then try to decrypt. Wrong password = decryption fails.
-            async function decrypt(password) {
-                var data = b64ToBytes(PAYLOAD);
-                var salt = data.slice(0, 16);
-                var iv = data.slice(16, 28);
-                var ct = data.slice(28);
-                var enc = new TextEncoder();
-                var baseKey = await crypto.subtle.importKey('raw', enc.encode(password), 'PBKDF2', false, ['deriveKey']);
-                var key = await crypto.subtle.deriveKey(
-                    { name: 'PBKDF2', salt: salt, iterations: ITERATIONS, hash: 'SHA-256' },
-                    baseKey,
-                    { name: 'AES-GCM', length: 256 },
-                    false,
-                    ['decrypt']
-                );
-                var plain = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: iv }, key, ct);
-                return new TextDecoder().decode(plain);
-            }
-
-            function fail(text) {
-                msg.textContent = text;
-                page.classList.remove('shake');
-                void page.offsetWidth; // restart the shake animation
-                page.classList.add('shake');
-                input.select();
-            }
-
-            // Wrong guesses: plain message for the first two, then a taunt on the 3rd and every one after
-            var wrongCount = 0;
-            var taunts = ['Lol', "It's not that easy XD", 'Stop trying and get back!', 'Go play kids game', 'Nice try. Not even close.', 'Skill issue.'];
-            var tauntQueue = [];
-
-            function nextTaunt() {
-                if (!tauntQueue.length) {
-                    tauntQueue = taunts.slice();
-                    for (var i = tauntQueue.length - 1; i > 0; i--) {
-                        var j = (Math.random() * (i + 1)) | 0;
-                        var tmp = tauntQueue[i]; tauntQueue[i] = tauntQueue[j]; tauntQueue[j] = tmp;
-                    }
-                }
-                return tauntQueue.pop();
-            }
-
-            function wrongGuess() {
-                wrongCount++;
-                if (wrongCount < 3) {
-                    fail('Wrong password. (' + wrongCount + '/3)');
-                } else {
-                    fail('Wrong password.\n' + nextTaunt());
-                }
-            }
-
-            form.addEventListener('submit', async function (e) {
-                e.preventDefault();
-                if (!window.crypto || !crypto.subtle) {
-                    fail('This browser cannot unlock the page here (needs HTTPS).');
-                    return;
-                }
-                btn.disabled = true;
-                msg.textContent = 'Checking...';
-                try {
-                    var html = await decrypt(input.value);
-                    page.classList.remove('gate', 'shake');
-                    page.removeAttribute('id');
-                    page.innerHTML = html;
-                    page.style.animation = 'none';
-                    void page.offsetWidth;
-                    page.style.animation = '';
-                    waveTitle();
-                    document.body.classList.add('unlocked');
-                    if (!document.querySelector('.flow-layer')) {
-                        var flow = document.createElement('div');
-                        flow.className = 'flow-layer';
-                        flow.setAttribute('aria-hidden', 'true');
-                        flow.innerHTML = '<span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span>';
-                        document.body.insertBefore(flow, document.body.firstChild);
-                    }
-                    if (!document.querySelector('.aura-layer')) {
-                        var aura = document.createElement('div');
-                        aura.className = 'aura-layer';
-                        aura.setAttribute('aria-hidden', 'true');
-                        aura.innerHTML = '<span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="ring r4"></span>';
-                        document.body.insertBefore(aura, document.body.firstChild);
-                    }
-                } catch (err) {
-                    btn.disabled = false;
-                    wrongGuess();
-                }
-            });
-
-            // Wavy title: split into single letters
-            function waveTitle() {
-                var el = document.getElementById('main-title');
-                if (!el) return;
-                var text = el.textContent;
+            // Build the title out of single letters so they can wave
+            function waveText(el, text) {
                 el.textContent = '';
+                el.setAttribute('aria-label', text);
                 var total = Math.max(Array.from(text).length - 1, 1);
                 var index = 0;
                 text.split(' ').forEach(function (word, w, words) {
@@ -829,17 +1189,32 @@
                         index++;
                     }
                 });
+                el.classList.add('wave-title');
             }
 
-            // Matrix digital rain: dim and slow on purpose, drawn on a transparent canvas behind the page
-            function startMatrix() {
+            // Soft glowing blob, pre-rendered once per color (cheap to draw many times)
+            function makeSprite(r, g, b) {
+                var c = document.createElement('canvas');
+                c.width = c.height = 64;
+                var x = c.getContext('2d');
+                var grad = x.createRadialGradient(32, 32, 0, 32, 32, 32);
+                grad.addColorStop(0, 'rgba(' + r + ',' + g + ',' + b + ',1)');
+                grad.addColorStop(0.4, 'rgba(' + r + ',' + g + ',' + b + ',0.45)');
+                grad.addColorStop(1, 'rgba(' + r + ',' + g + ',' + b + ',0)');
+                x.fillStyle = grad;
+                x.fillRect(0, 0, 64, 64);
+                return c;
+            }
+
+            // Fire: soft flame glow along the bottom + drifting embers + fast flying sparks (drawn as glowing streaks)
+            function startFire() {
+                fireLayer.classList.add('on');
                 if (reduceMotion) return;
 
-                var canvas = document.getElementById('fire-canvas');
                 var ctx = canvas.getContext('2d');
-                var size = 16, colw = 13;
-                var chars = ['0', '1'];
-                var w = 0, h = 0, drops = [], speeds = [], heads = [], last = 0;
+                var sprites = [makeSprite(255, 225, 130), makeSprite(255, 120, 20), makeSprite(210, 35, 10)];
+                var w = 0, h = 0, last = performance.now();
+                var particles = [], accFlame = 0, accEmber = 0, accSpark = 0;
 
                 function resize() {
                     var dpr = Math.min(window.devicePixelRatio || 1, 1.5);
@@ -848,54 +1223,184 @@
                     canvas.width = w * dpr;
                     canvas.height = h * dpr;
                     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-                    ctx.font = size + 'px Arial, Helvetica, sans-serif';
-                    var cols = Math.ceil(w / colw);
-                    while (drops.length < cols) {
-                        drops.push(-Math.random() * (h / size));
-                        speeds.push(0.35 + Math.random() * 0.6);
-                    }
-                    drops.length = speeds.length = cols;
                 }
                 resize();
                 window.addEventListener('resize', resize);
 
+                function spawn(kind) {
+                    var r = Math.random;
+                    if (kind === 'flame') {
+                        // big soft glow blob (the base of the fire)
+                        particles.push({
+                            kind: kind, x: r() * w, y: h + 10 - r() * 20,
+                            vx: (r() - 0.5) * 0.5, vy: -(1.8 + r() * 2.6),
+                            r: 35 + r() * 55, age: 0, life: 55 + r() * 45, ph: r() * 6.28
+                        });
+                    } else if (kind === 'ember') {
+                        // small, slow, flickering ember that drifts upward
+                        particles.push({
+                            kind: kind, x: r() * w, y: h + 5,
+                            vx: (r() - 0.5) * 1.2, vy: -(0.8 + r() * 1.8),
+                            drag: 0.997, g: 0, size: 1.2 + r() * 1.6, tail: 3,
+                            age: 0, life: 150 + r() * 170, ph: r() * 6.28
+                        });
+                    } else {
+                        // fast spark that shoots up, slows down and arcs back
+                        particles.push({
+                            kind: kind, x: r() * w, y: h - r() * 30,
+                            vx: (r() - 0.5) * 3.2, vy: -(3 + r() * 5),
+                            drag: 0.985, g: 0.035, size: 1 + r() * 1.4, tail: 2.5,
+                            age: 0, life: 45 + r() * 50, ph: r() * 6.28
+                        });
+                    }
+                }
+
                 function frame(now) {
-                    requestAnimationFrame(frame);
-                    if (now - last < 50) return; // about 20 steps per second
+                    var dt = Math.min((now - last) / 16.67, 3);
                     last = now;
 
-                    // fade old characters out (keeps the canvas transparent so the grid still shows)
-                    ctx.globalCompositeOperation = 'destination-out';
-                    ctx.fillStyle = 'rgba(0, 0, 0, 0.1)';
-                    ctx.fillRect(0, 0, w, h);
-                    ctx.globalCompositeOperation = 'source-over';
+                    ctx.clearRect(0, 0, w, h);
+                    ctx.globalCompositeOperation = 'lighter';
 
-                    for (var i = 0; i < drops.length; i++) {
-                        if (Math.random() > speeds[i]) continue;
-                        var x = i * colw;
-                        var y = drops[i] * size;
-                        // settle the previous head into a dim green digit (same glyph, so nothing overlaps)
-                        if (y - size >= 0 && y - size < h + size && heads[i]) {
-                            ctx.fillStyle = 'rgba(31, 255, 96, 0.6)';
-                            ctx.fillText(heads[i], x, y - size);
-                        }
-                        // new bright head
-                        if (y >= 0 && y < h + size) {
-                            heads[i] = chars[(Math.random() * chars.length) | 0];
-                            ctx.fillStyle = 'rgba(215, 255, 225, 0.9)';
-                            ctx.fillText(heads[i], x, y);
-                        }
-                        drops[i] += 1;
-                        if (drops[i] * size > h + size && Math.random() > 0.975) {
-                            drops[i] = -Math.random() * 20;
-                            speeds[i] = 0.35 + Math.random() * 0.6;
-                        }
+                    if (particles.length < 350) {
+                        accFlame += (w / 800) * dt;
+                        accEmber += (w / 1500) * dt;
+                        accSpark += (w / 1800) * dt;
+                        while (accFlame >= 1) { spawn('flame'); accFlame--; }
+                        while (accEmber >= 1) { spawn('ember'); accEmber--; }
+                        while (accSpark >= 1) { spawn('spark'); accSpark--; }
                     }
+
+                    for (var i = particles.length - 1; i >= 0; i--) {
+                        var p = particles[i];
+                        p.age += dt;
+                        var t = p.age / p.life;
+                        if (t >= 1) { particles.splice(i, 1); continue; }
+
+                        if (p.kind === 'flame') {
+                            p.x += (p.vx + Math.sin(p.age * 0.08 + p.ph) * 0.4) * dt;
+                            p.y += p.vy * dt;
+                            ctx.globalAlpha = Math.pow(1 - t, 1.3) * 0.07;
+                            var rr = p.r * (1 - t * 0.65);
+                            ctx.drawImage(sprites[t < 0.25 ? 0 : t < 0.6 ? 1 : 2], p.x - rr, p.y - rr, rr * 2, rr * 2);
+                            continue;
+                        }
+
+                        // Embers and sparks: wobble + drag + gravity, drawn as glowing streaks
+                        p.vx += Math.sin(p.age * 0.11 + p.ph) * (p.kind === 'spark' ? 0.02 : 0.045) * dt;
+                        var d = Math.pow(p.drag, dt);
+                        p.vx *= d;
+                        p.vy = p.vy * d + p.g * dt;
+                        p.x += p.vx * dt;
+                        p.y += p.vy * dt;
+
+                        var flick = p.kind === 'spark' ? 1 : 0.75 + 0.25 * Math.sin(p.age * 0.18 + p.ph);
+                        var a = (1 - t) * flick;
+                        var tx = p.x - p.vx * p.tail;
+                        var ty = p.y - p.vy * p.tail;
+
+                        ctx.globalAlpha = 1;
+                        ctx.lineCap = 'round';
+
+                        // soft outer glow (white-hot -> orange -> deep red as it cools)
+                        ctx.strokeStyle = 'rgba(' + (t < 0.25 ? '255,225,140' : t < 0.6 ? '255,130,30' : '225,45,15') + ',' + (a * 0.13).toFixed(3) + ')';
+                        ctx.lineWidth = p.size * 3.2 * (1 - t * 0.6);
+                        ctx.beginPath();
+                        ctx.moveTo(tx, ty);
+                        ctx.lineTo(p.x, p.y);
+                        ctx.stroke();
+
+                        // bright hot core
+                        ctx.strokeStyle = 'rgba(255,' + (t < 0.4 ? '245,200' : '185,100') + ',' + (a * 0.55).toFixed(3) + ')';
+                        ctx.lineWidth = Math.max(p.size * (1 - t * 0.5), 0.6);
+                        ctx.beginPath();
+                        ctx.moveTo(tx, ty);
+                        ctx.lineTo(p.x, p.y);
+                        ctx.stroke();
+                    }
+
+                    ctx.globalAlpha = 1;
+                    requestAnimationFrame(frame);
                 }
                 requestAnimationFrame(frame);
             }
 
-            startMatrix();
+            btn.addEventListener('click', function () {
+                if (body.classList.contains('corrupted') || btn.classList.contains('charging')) return;
+
+                // 1) Charge-up: the page (and the phone, if it can) vibrates hard for a moment
+                btn.classList.add('charging');
+                var rumbleBox = document.querySelector('.container');
+                if (!reduceMotion) { rumbleBox.classList.add('rumbling'); body.classList.add('shaking'); }
+
+                // 2) Then the actual switch
+                setTimeout(function () {
+                    rumbleBox.classList.remove('rumbling');
+                    body.classList.remove('shaking');
+                    btn.classList.remove('charging');
+                    switchToRed();
+                }, reduceMotion ? 0 : 900);
+            });
+
+            function switchToRed() {
+                btn.disabled = true;
+
+                // Fade the button away and remove it once it has faded out
+                btn.style.pointerEvents = 'none';
+                btn.style.opacity = '0';
+                setTimeout(function () {
+                    btn.style.display = 'none';
+                }, 400);
+                // Shockwave + flash start from the button's position, then the page glitches
+                var r = btn.getBoundingClientRect();
+                document.body.style.setProperty('--sx', (r.left + r.width / 2) + 'px');
+                document.body.style.setProperty('--sy', (r.top + r.height / 2) + 'px');
+                document.getElementById('shockwave').classList.add('go');
+
+                body.classList.add('switching', 'corrupted');
+                startFire();
+
+                // Fade the normal content away, then reveal only the dark-side link
+                var normal = document.getElementById('normal-content');
+                var dark = document.getElementById('dark-content');
+                normal.classList.add('hide');
+                setTimeout(function () {
+                    normal.style.display = 'none';
+                    dark.classList.add('show');
+                }, 550);
+
+                // Fade the status text and the title out, swap them, fade them back in
+                var title = document.getElementById('main-title');
+                var bio = document.getElementById('main-bio');
+                status.style.opacity = '0';
+                title.style.opacity = '0';
+                bio.style.opacity = '0';
+                setTimeout(function () {
+                    status.textContent = 'System Corrupted';
+                    waveText(title, "LFTRG's TRUE FORM!!");
+                    bio.textContent = 'He is more sus than you thought, and now he will show his real face 😈';
+                    status.style.opacity = '1';
+                    title.style.opacity = '1';
+                    bio.style.opacity = '1';
+                }, 350);
+
+                // Re-enable normal hover transitions once the color fade is done
+                setTimeout(function () {
+                    body.classList.remove('switching');
+                }, 2300);
+            }
+
+            // Small themed shockwave wherever you press (blue in blue mode, red in red mode)
+            document.addEventListener('pointerdown', function (e) {
+                if (reduceMotion) return;
+                if (e.target.closest && e.target.closest('#dont-click')) return;
+                var r = document.createElement('span');
+                r.className = 'ripple';
+                r.style.setProperty('--rx', e.clientX + 'px');
+                r.style.setProperty('--ry', e.clientY + 'px');
+                r.addEventListener('animationend', function () { r.remove(); });
+                body.appendChild(r);
+            });
         })();
     </script>
 
