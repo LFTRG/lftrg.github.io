@@ -529,18 +529,60 @@
             --accent: #ffffff;
             --blue: #ff5ccf;
             --text-muted: #d9c9ee;
-            background-image: linear-gradient(120deg, #ff3b3b, #ff9f1a, #ffe14d, #3dff7a, #29d9ff, #4d6bff, #b455ff, #ff4fd8, #ff3b3b);
-            background-size: 400% 400%;
+            background-image: linear-gradient(105deg, #ff2fa0 0%, #ff7a2f 18%, #ffd21f 36%, #b6f01f 50%, #2dff7a 64%, #1fb8ff 82%, #3d6bff 100%);
+            background-size: 260% 260%;
             background-attachment: fixed;
-            animation: rainbowShift 14s linear infinite;
+            animation: rainbowShift 18s ease-in-out infinite alternate;
         }
 
         @keyframes rainbowShift {
-            0%   { background-position: 0% 50%; }
-            100% { background-position: 400% 50%; }
+            0%   { background-position: 0% 0%; }
+            50%  { background-position: 70% 100%; }
+            100% { background-position: 100% 30%; }
         }
 
         body.unlocked #fire-layer { display: none; }
+
+        /* soft drifting color blobs that keep the rainbow moving around */
+        .flow-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        .flow-layer .blob {
+            position: absolute;
+            width: 75vmax;
+            height: 75vmax;
+            border-radius: 50%;
+            filter: blur(70px);
+            opacity: 0.75;
+            will-change: transform;
+        }
+
+        .flow-layer .b1 { background: #ff2fa0; left: -30vmax; bottom: -35vmax; animation: driftA 19s ease-in-out infinite alternate; }
+        .flow-layer .b2 { background: #ff8a1f; left: -10vmax; top: -30vmax;  animation: driftB 23s ease-in-out infinite alternate; }
+        .flow-layer .b3 { background: #ffe91f; left: 25vw;   top: 10vh;      animation: driftC 27s ease-in-out infinite alternate; }
+        .flow-layer .b4 { background: #2dff7a; right: -20vmax; bottom: -30vmax; animation: driftB 21s ease-in-out infinite alternate-reverse; }
+        .flow-layer .b5 { background: #1f8cff; right: -30vmax; top: -30vmax; animation: driftA 25s ease-in-out infinite alternate-reverse; }
+
+        @keyframes driftA {
+            0%   { transform: translate(0, 0) scale(1); }
+            50%  { transform: translate(40vw, -25vh) scale(1.2); }
+            100% { transform: translate(15vw, 30vh) scale(0.9); }
+        }
+        @keyframes driftB {
+            0%   { transform: translate(0, 0) scale(1.1); }
+            50%  { transform: translate(-30vw, 35vh) scale(0.9); }
+            100% { transform: translate(25vw, 15vh) scale(1.25); }
+        }
+        @keyframes driftC {
+            0%   { transform: translate(-25vw, -10vh) scale(0.9); }
+            50%  { transform: translate(20vw, 30vh) scale(1.2); }
+            100% { transform: translate(35vw, -20vh) scale(1); }
+        }
 
         .aura-layer {
             position: fixed;
@@ -599,7 +641,7 @@
         body.unlocked .btn-cyber:hover { color: #12031f; }
 
         @media (prefers-reduced-motion: reduce) {
-            body.unlocked, .aura-layer .ring, body.unlocked h1#main-title { animation: none; }
+            body.unlocked, .aura-layer .ring, .flow-layer .blob, body.unlocked h1#main-title { animation: none; }
         }
     </style>
 </head>
@@ -653,7 +695,7 @@
     <script>
         (function () {
             // Encrypted page content: base64( salt[16] + iv[12] + AES-GCM ciphertext )
-            var PAYLOAD = "HsTN9yCA1sxC60gn0iJNaJO0WOP6qmSwQoPkoS0Pm/mg0twL0NBLr6F0wijZlXyizs/m0DoDPcpyEWzM8QUU+UKh107V/9QT2b+hXWo4uUcjTXtAv/SfC25yGJKxzzOQBtzyhj9xdhBj0bo0v1tl5ZFfFmisfIqgkW/ap51dLnITXKyJt18FRA9PUs+227yAOHqHHWEHUh6eyLBxktYxydjJOjGPelobImsncXBkNNyzgMzU+P9hdJ7GxRdzsePypZit5xVDdK62ygWeLG98kL/bweqvtkYp8FbdGNlkIcyzFa6sUpkZIXENYnODK7n99VSITv8UNsCNsjH1L2QMd19NI7sW9MWjfFMl593F1ZECq34EfXQIcwcmCXBfHhvuOohIhxGxDClpNrXBRGXqY6wv/v2mfvyQ4HsNvnuv4GXLQRn42SuXpQ/eSsFQUxmLICMJkKNYG0rfwLB0P8+5n7wzEV8Ke1Mr40au3U9vuoQ1T6xoRuKBUrTuDJkw1AheBbxeS/wS0EIHnjP3YJQX11nMIYCHwapKToMUwn7MvQNFfiO5fjzu8iEme+a4f6rjQv3ApR5by1SLzXmF5Ta+gIeP9UwtjEYELcABNwrxt174xsEmJgwJSUFB9Pl4q6WodfpyAPES9ZwQoDV4md9U+0pQUbaDmTE1bohlWJ0Edvrj3/xqem8/cGSETvswp4KcGwRRfXA7tPk5pemH5SLgGQtvMOcCqn3G5UN0vMYRE6HQWTOwCiPxn3wgRwCGF43xV+wh3ACkvIrqH8kLcs1MK4WMatO2jf0K9B4ki9ra+8XPyVgH4lDp2hK14pbBhXO1HOs3x45UOJWFljOP06kO6uJqSwXQZUsf54xcezpYWMyPcInvhvousEvuJveTHXIAeYXlihg+mEQc3lgWiWMsYQPedr1iOvM930tKik3EMLemnX1SoMtA9LHEvlVD19N8IWr+of4muetNRfYevn4wI8lOeYthkfrzyiuu97/6kRPGqDTJdZLlCTZD+cG0fPCVg0RhHWOUF7g5+/KMOAY7znVLTNp7R2zzbIMQuFfgp/OOQwqm8NAeCy8i2fyjnDWllMp1YNCk6VZbpfjJryqJjge94vhSOloHXwja4ZbcWCLr0eCyd10HVM7z/OnzxleyiwW8h+CpOpcIlqqE5BeEgERNulwY3v4xslWT7O+8bbby/HUqMUlUofQSP78nLvvw6hn4Ts+nuAFOzakzMT8TDkjoQXriPMXcHLEYArhwKw==";
+            var PAYLOAD = "5vI2n9AttSIXwuz3k2d+m1SSHTuXsQ3rympnM/84xlpNoOQHI6sOIl7VvFt+ngbRl0APaqT0BwDfXRqDbmOPcChV5U3EmFkiX5ZFGvHXAEflLFc8vraRhrVKqJ9Q5hCNew2+CHc1fi7JqYkf1U7vnExu+3P7yP9ko0hLTXOKUpnBspJ8pRJAVukMnS5NxM3ZOlXG3xmQwfl1IfQrdk5H5zhDv3EX9Mz88fTJAw7/s81epgbrld7BEcdwRNGmxOj0928IzPPV5xJutExkW2eJVk3MfoimdxtkgrORX4sQoY+oZtGlEa1sQ6z9LhObCPlLhiILMpEFhYPa0Go3f/qdGoauTfy3ZIU6XTqj+anOSimSVSH/GYm/gRUyFJ7+tfY8NiUpYWoScfagKAaWaZAihuVFtmUoI7syCFfIsHpEzQP1NPUxk+sufCNRrfifgldYaSGQJFKh+cRhTOGgPSq2dCt/9uiRkHi1/uopG3nwIUVC17mrjDVJlleDMHhvrcrHXdlNEtIqqsuATJ9R1B0Nx4LKvA8KTa+fZFRYMTr5MLL1LZ+TDODPrqn6HegLVO5IcXnECHSludiVd2XycynFTxXo0ISNBvIudegxQo1p+R2D7hqi9v/v6BiiGcS8N50IAfwg7CjeMXVketYsmNHOEkdkSWmxnTAccgM584K4NW/wCMrN+EyYQ/q6lJbI/vAppT/INzp0/4sfhCNbLC51Mfty8lh11oc+fBgA1oQnG5XhzkWhRFul7Bsm/UYxm8LlrqIQ30tXCh3cJP05pVH5YrPgQSzpaedql/+iNil9Q1ynoAQOyC4EQBqgn5Q08lfF4sJV29A5lYLzEShGRgZVV8dCq7V4h8OGy8KPv3bwHfh/XU//8KKG681gRlzImbrxf1t8tD8oNmujXxuCVBlR83M/X/6yNaO2g2kK35t5YnpuNHXl8+QsmO7CDVG/ns3SwD7UXyohEUAYsvTe3xsWhEDPCxfTLtGKZKlKs1qnRGQnr5qxR0/UFfsn1L57gcZK3IVdJKBMfj0IvGo6N+vVh9TDe0RptCT9frfpEfnR0rysc2Mi/ydYI41V4gLk4d7ykhyEz3+paEzl8eLnCVNISLEd7XPMLD6Yfofe5SGHCahereAmJtvu8rRb9stmhxo16xjGOrNwj46qcW6pQSzNqvil5pvMqIjfLXswY7FxfcYQVwBZY4yj/bgHl1cNKQqTrkwJiD6stvkOqiObVbv9rb41duLwVOcqYCfivVKQoQ==";
             var ITERATIONS = 250000;
 
             var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -740,6 +782,13 @@
                     page.style.animation = '';
                     waveTitle();
                     document.body.classList.add('unlocked');
+                    if (!document.querySelector('.flow-layer')) {
+                        var flow = document.createElement('div');
+                        flow.className = 'flow-layer';
+                        flow.setAttribute('aria-hidden', 'true');
+                        flow.innerHTML = '<span class="blob b1"></span><span class="blob b2"></span><span class="blob b3"></span><span class="blob b4"></span><span class="blob b5"></span>';
+                        document.body.insertBefore(flow, document.body.firstChild);
+                    }
                     if (!document.querySelector('.aura-layer')) {
                         var aura = document.createElement('div');
                         aura.className = 'aura-layer';
