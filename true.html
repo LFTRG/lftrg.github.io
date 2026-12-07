@@ -258,6 +258,8 @@
             font-family: monospace;
             font-size: 0.85rem;
             color: #ff8a7a;
+            white-space: pre-line;
+            line-height: 1.5;
         }
 
         .shake {
@@ -517,6 +519,88 @@
         /* true.html extras */
         .gate .status-badge { margin-bottom: 1.2rem; }
         .gate-form input { letter-spacing: 1px; }
+
+        /* ===== Unlocked mode: rainbow gradient + hollow aura rings ===== */
+        body.unlocked {
+            --bg-dark: #12031f;
+            --grid: #ffffff;
+            --glass: #1a0830;
+            --card: #12031f;
+            --accent: #ffffff;
+            --blue: #ff5ccf;
+            --text-muted: #d9c9ee;
+            background-image: linear-gradient(120deg, #ff3b3b, #ff9f1a, #ffe14d, #3dff7a, #29d9ff, #4d6bff, #b455ff, #ff4fd8, #ff3b3b);
+            background-size: 400% 400%;
+            background-attachment: fixed;
+            animation: rainbowShift 14s linear infinite;
+        }
+
+        @keyframes rainbowShift {
+            0%   { background-position: 0% 50%; }
+            100% { background-position: 400% 50%; }
+        }
+
+        body.unlocked #fire-layer { display: none; }
+
+        .aura-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            overflow: hidden;
+            pointer-events: none;
+        }
+
+        /* hollow ring = thick colored border with a transparent middle, then blurred into a glow */
+        .aura-layer .ring {
+            position: absolute;
+            border-radius: 50%;
+            border: 38px solid #ffffff;
+            background: transparent;
+            filter: blur(22px);
+            opacity: 0.55;
+            mix-blend-mode: screen;
+            animation: auraPulse 7s ease-in-out infinite, auraHue 10s linear infinite;
+        }
+
+        .aura-layer .r1 { width: 70vmin; height: 70vmin; left: -12vmin; top: -14vmin; border-color: #ff4fd8; }
+        .aura-layer .r2 { width: 85vmin; height: 85vmin; right: -18vmin; top: 10vh; border-color: #29d9ff; animation-delay: -2s, -3s; }
+        .aura-layer .r3 { width: 60vmin; height: 60vmin; left: 22vw; bottom: -20vmin; border-color: #ffe14d; animation-delay: -4s, -6s; }
+        .aura-layer .r4 { width: 45vmin; height: 45vmin; right: 12vw; top: -10vmin; border-color: #3dff7a; animation-delay: -1s, -8s; }
+
+        @keyframes auraPulse {
+            0%, 100% { transform: scale(0.9); opacity: 0.4; }
+            50%      { transform: scale(1.12); opacity: 0.7; }
+        }
+
+        @keyframes auraHue {
+            to { filter: blur(22px) hue-rotate(360deg); }
+        }
+
+        body.unlocked .container {
+            background: color-mix(in srgb, var(--glass) 72%, transparent);
+            border-color: rgba(255, 255, 255, 0.35);
+            box-shadow: 0 0 40px rgba(255, 255, 255, 0.18), inset 0 0 24px rgba(255, 255, 255, 0.06);
+        }
+
+        body.unlocked .container::before {
+            background: linear-gradient(90deg, #ff3b3b, #ffe14d, #3dff7a, #29d9ff, #b455ff, #ff3b3b);
+        }
+
+        body.unlocked h1#main-title { animation: hueSpin 8s linear infinite; }
+
+        @keyframes hueSpin { to { filter: hue-rotate(360deg); } }
+
+        body.unlocked .wave-char {
+            color: hsl(calc(var(--t) * 340), 95%, 68%);
+            text-shadow: 0 0 16px hsla(calc(var(--t) * 340), 95%, 65%, 0.7);
+        }
+
+        body.unlocked .btn-cyber { border-color: rgba(255, 255, 255, 0.7); }
+        body.unlocked .btn-cyber:hover { color: #12031f; }
+
+        @media (prefers-reduced-motion: reduce) {
+            body.unlocked, .aura-layer .ring, body.unlocked h1#main-title { animation: none; }
+        }
     </style>
 </head>
 <body>
@@ -569,7 +653,7 @@
     <script>
         (function () {
             // Encrypted page content: base64( salt[16] + iv[12] + AES-GCM ciphertext )
-            var PAYLOAD = "Vg0ET8j9Gl5+qLUe/yV8+nE7zWFBNePL76EuKh7UQ3Qu6hKSSiNGkggME58eXOQw2W5xZpvY6Q36dVcDyyTRD78aDBt9mffYsDdjX676619n7L6d56rrKWlDR0bJE2skNA/CIQDMQcy5V8BzJYuAJjup3PD6DYnDNhVouEkRSljvei3oUsZIDC0r6MMrDNb/l6mqe8mDxpY/rve+hr1CyqvJ5GL7bullTFtE56SuxIEkDGTSlhWwlrBWd54r7SL95wx59gngRrnUlmxOccxfxlNqYN6h9RSTecM/WpUlCT4k9ngjpuHZFhCtFGtsQZgAoRG19zVphIcMNG+ggbzx/jlq9FVPzoetO40656mbjynEBMYB6XnezFxU4HM5DGC61adao39/mf91qk42Rq+I5yJn/q5U3E4+auQMUA7bFXJSvEvCbQkPCN1a5IOy7vMFgWnS9kXqnwosV8TMx2o9pV/bOtp2w+DU236lyjv1xy4TkElIEfNSAb+DVUjZU/KJGfy47JLtex4ppxhahfIVTp+Uou/VIbXvmH/eQw7Smc8ujG+OP0goPCXYkj0JT2slUiylSQKK8a5B7b7JZvGnjGKNQ7UvraMroZePhmTc17D5Jny0ImREfZWENRgYFiI/JBxWu2oZzNLPRGSEGngLPOqYx3ragi3B3lPXdwzuI+2EsCl4CZ0jN94+rzsXe/5FCd85xAxmMKDGSlfkSrCf87oCcDoxTqJQtZ41MuC0cePj9N7EFqclYePzG6WkojRD4dsYUqwXuazkqbaAg7PZT2Cqqlu+DjsD1ZC4l5U8CaAd+ya1+MSCcrzcApY+4ud3+qNiKONLldwsZKKHy+YmT8FW1sHyUAKm4nBS2qdDs6paoaBoia3MM+7paChkEndi8DKJGB2kaOtuM4Y/j8wMq5PO9QrlaLP02OPyKBQ9WnVr8yDh/tfMuYfGMyTbl/8rF2bTeR7yb3pRUJV8ZWUuO3psGsi9iTR8QoqpwKpwlBBZFkxIFyGB0EoL4G/AW3IxPypAXpyPxyFOh1Q4ES+BYbLs6GTbjQtZ0Fk4NrxeoBW32wAsocP1CEiSqSa4myy3hx3eTWnXbrlzgZP/wMSdx87J5jjJpDdnffmdURrcWroIi6bHAqkpdmJ+3IqJFXsd0sA/wg3kc9XfxzEuzFAC6Pet+/Bdt3hWcm/kt+jDaiNRlDq8rUm5IUzIZZ42gyg48KUacKy3sYj0SAfsgukp8aOLS7GlGGnrRw==";
+            var PAYLOAD = "HsTN9yCA1sxC60gn0iJNaJO0WOP6qmSwQoPkoS0Pm/mg0twL0NBLr6F0wijZlXyizs/m0DoDPcpyEWzM8QUU+UKh107V/9QT2b+hXWo4uUcjTXtAv/SfC25yGJKxzzOQBtzyhj9xdhBj0bo0v1tl5ZFfFmisfIqgkW/ap51dLnITXKyJt18FRA9PUs+227yAOHqHHWEHUh6eyLBxktYxydjJOjGPelobImsncXBkNNyzgMzU+P9hdJ7GxRdzsePypZit5xVDdK62ygWeLG98kL/bweqvtkYp8FbdGNlkIcyzFa6sUpkZIXENYnODK7n99VSITv8UNsCNsjH1L2QMd19NI7sW9MWjfFMl593F1ZECq34EfXQIcwcmCXBfHhvuOohIhxGxDClpNrXBRGXqY6wv/v2mfvyQ4HsNvnuv4GXLQRn42SuXpQ/eSsFQUxmLICMJkKNYG0rfwLB0P8+5n7wzEV8Ke1Mr40au3U9vuoQ1T6xoRuKBUrTuDJkw1AheBbxeS/wS0EIHnjP3YJQX11nMIYCHwapKToMUwn7MvQNFfiO5fjzu8iEme+a4f6rjQv3ApR5by1SLzXmF5Ta+gIeP9UwtjEYELcABNwrxt174xsEmJgwJSUFB9Pl4q6WodfpyAPES9ZwQoDV4md9U+0pQUbaDmTE1bohlWJ0Edvrj3/xqem8/cGSETvswp4KcGwRRfXA7tPk5pemH5SLgGQtvMOcCqn3G5UN0vMYRE6HQWTOwCiPxn3wgRwCGF43xV+wh3ACkvIrqH8kLcs1MK4WMatO2jf0K9B4ki9ra+8XPyVgH4lDp2hK14pbBhXO1HOs3x45UOJWFljOP06kO6uJqSwXQZUsf54xcezpYWMyPcInvhvousEvuJveTHXIAeYXlihg+mEQc3lgWiWMsYQPedr1iOvM930tKik3EMLemnX1SoMtA9LHEvlVD19N8IWr+of4muetNRfYevn4wI8lOeYthkfrzyiuu97/6kRPGqDTJdZLlCTZD+cG0fPCVg0RhHWOUF7g5+/KMOAY7znVLTNp7R2zzbIMQuFfgp/OOQwqm8NAeCy8i2fyjnDWllMp1YNCk6VZbpfjJryqJjge94vhSOloHXwja4ZbcWCLr0eCyd10HVM7z/OnzxleyiwW8h+CpOpcIlqqE5BeEgERNulwY3v4xslWT7O+8bbby/HUqMUlUofQSP78nLvvw6hn4Ts+nuAFOzakzMT8TDkjoQXriPMXcHLEYArhwKw==";
             var ITERATIONS = 250000;
 
             var reduceMotion = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
@@ -613,6 +697,31 @@
                 input.select();
             }
 
+            // Wrong guesses: plain message for the first two, then a taunt on the 3rd and every one after
+            var wrongCount = 0;
+            var taunts = ['Lol', "It's not that easy XD", 'Stop trying and get back!', 'Go play kids game', 'Nice try. Not even close.', 'Skill issue.'];
+            var tauntQueue = [];
+
+            function nextTaunt() {
+                if (!tauntQueue.length) {
+                    tauntQueue = taunts.slice();
+                    for (var i = tauntQueue.length - 1; i > 0; i--) {
+                        var j = (Math.random() * (i + 1)) | 0;
+                        var tmp = tauntQueue[i]; tauntQueue[i] = tauntQueue[j]; tauntQueue[j] = tmp;
+                    }
+                }
+                return tauntQueue.pop();
+            }
+
+            function wrongGuess() {
+                wrongCount++;
+                if (wrongCount < 3) {
+                    fail('Wrong password. (' + wrongCount + '/3)');
+                } else {
+                    fail('Wrong password.\n' + nextTaunt());
+                }
+            }
+
             form.addEventListener('submit', async function (e) {
                 e.preventDefault();
                 if (!window.crypto || !crypto.subtle) {
@@ -630,9 +739,17 @@
                     void page.offsetWidth;
                     page.style.animation = '';
                     waveTitle();
+                    document.body.classList.add('unlocked');
+                    if (!document.querySelector('.aura-layer')) {
+                        var aura = document.createElement('div');
+                        aura.className = 'aura-layer';
+                        aura.setAttribute('aria-hidden', 'true');
+                        aura.innerHTML = '<span class="ring r1"></span><span class="ring r2"></span><span class="ring r3"></span><span class="ring r4"></span>';
+                        document.body.insertBefore(aura, document.body.firstChild);
+                    }
                 } catch (err) {
                     btn.disabled = false;
-                    fail('Wrong password. Try again.');
+                    wrongGuess();
                 }
             });
 
